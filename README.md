@@ -5,7 +5,18 @@ and push into a slot. Carts gather dust when they sit unplayed, wear with play t
 games come shrink-wrapped with a price sticker. It launches the emulators you already have; it is
 not an emulator itself.
 
-**Status: pre-release.** No public builds yet.
+**Status: pre-release.** Download the latest from [Releases](https://github.com/dougfails/imadedis/releases).
+
+![A shelf of shrink-wrapped NES carts with price stickers and favourite hearts](docs/screenshots/shelf.jpg)
+
+| | |
+|---|---|
+| ![Unplayed GameCube discs in jewel cases, going into a car CD slot](docs/screenshots/discs.jpg) | ![A cart turned over to its board, beside the game's details](docs/screenshots/game-info.jpg) |
+| Unplayed discs come in jewel cases; disc systems get a car CD slot. | Turn a cart over: its board, box art, details and manual. |
+| ![Favourites from several systems in the grid layout](docs/screenshots/grid.jpg) | ![The systems shelf, with dust on systems that haven't been played](docs/screenshots/systems.jpg) |
+| Shelf, grid or list layouts. | Systems gather dust too. |
+
+<sub>Screenshots from an Android handheld with the default wallpaper. Box art comes from the scraper.</sub>
 
 ## Runs on
 - **Android 12 and later** (developed on a Retroid Pocket 6). Can be set as the Home app.

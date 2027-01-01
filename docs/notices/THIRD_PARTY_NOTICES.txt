@@ -1,0 +1,50 @@
+IMadeDis - third-party notices
+==============================
+
+IMadeDis is free software under the GNU General Public License, version 3 or (at your option)
+any later version (GPL-3.0-or-later). Its source code: https://github.com/dougfails/imadedis
+The full GPL text is in LICENSE.
+
+IMadeDis ports code and ideas from these GPL-3.0-or-later projects, with thanks:
+  - Slot, by Brandon T. Kowalski
+  - Slot for Android, by Baggio94 (https://github.com/Baggio94/slot-for-android)
+  - Fragile, by fragilesilver (https://github.com/fragilesilver/slot-fragile)
+    Fragile's art scripts are copied unmodified in tools/art/fragile/ and draw some of the cart
+    shells and boards.
+
+Bundled files and programs keep their own licences:
+
+Every build
+  - Open Sans (theme/label.ttf) .................. SIL Open Font License 1.1 (label.ttf.OFL.txt)
+  - No Smear, by Brandon T. Kowalski (theme/NoSmear.ttf)
+                                                    SIL Open Font License 1.1 (NoSmear.ttf.OFL.txt)
+  - ES-DE system tables and find rules (esde/) ... MIT, ES-DE project (esde/NOTICE.txt)
+    https://es-de.org
+
+Android
+  - ZXing core 3.5.3 (QR codes) .................. Apache License 2.0 (Apache-2.0.txt)
+    https://github.com/zxing/zxing
+
+Linux desktop (AppImage)
+  - FFmpeg 8.1 libraries (libav*, libsw*) ........ LGPL-2.1-or-later (lib/ffmpeg-LICENSE.txt)
+    Source: https://ffmpeg.org (built by desktop/ffmpeg/build-ffmpeg.sh in IMadeDis's source)
+  - PDFium (libpdfium.so) ........................ BSD-3-Clause and the licences in lib/pdfium-licenses/
+    Prebuilt by https://github.com/bblanchon/pdfium-binaries
+  - libjpeg-turbo (libturbojpeg.so.0) ............ IJG licence and BSD-3-Clause (lib/libturbojpeg.copyright)
+    This software is based in part on the work of the Independent JPEG Group.
+  - AppImage type-2 runtime ...................... MIT, https://github.com/AppImage/type2-runtime
+
+Anbernic RG SP (BaseOS)
+  - PDFium and libjpeg-turbo, as above (System/imadedis/lib/)
+    This software is based in part on the work of the Independent JPEG Group.
+  - Noto Sans CJK JP / SC subsets (fonts/) ....... SIL Open Font License 1.1 (fonts/OFL-NotoSansCJK.txt)
+  - RetroArch 1.19.1 (retroarch/retroarch) ....... GPL-3.0, https://github.com/libretro/RetroArch (tag v1.19.1)
+  - libretro cores (cores/), sources and exact commits in cores/SOURCES.txt:
+      gambatte, gpsp, mgba, fceumm, mednafen_supafaust, pcsx_rearmed .... GPL-2.0 (mgba: MPL-2.0)
+      snes9x ............ Snes9x licence: free for non-commercial use only
+      genesis_plus_gx ... Genesis Plus GX licence: free for non-commercial use only
+    Because of these two cores, the RG SP package may be passed on freely but never sold.
+    Built by baseos/retroarch/build-retroarch.sh and build-cores.sh in IMadeDis's source.
+
+Game data from ScreenScraper (https://www.screenscraper.fr) is used under its terms (free apps
+only); libretro-thumbnails (https://github.com/libretro-thumbnails) supplies the no-account art.

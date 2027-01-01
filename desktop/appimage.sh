@@ -14,6 +14,7 @@ cp desktop/build/IMadeDis/imadedis "$APPDIR/usr/bin/"
 cp -r desktop/build/IMadeDis/assets "$APPDIR/usr/share/imadedis/"
 cp -r desktop/build/IMadeDis/lib/. "$APPDIR/usr/lib/"
 cp desktop/appimage/AppRun desktop/appimage/imadedis.desktop "$APPDIR/"
+cp LICENSE "$APPDIR/usr/share/imadedis/LICENSE.txt"; cp docs/notices/THIRD_PARTY_NOTICES.txt "$APPDIR/usr/share/imadedis/"
 cp desktop/imadedis.png "$APPDIR/imadedis.png"; ln -s imadedis.png "$APPDIR/.DirIcon"
 OUT=desktop/build/IMadeDis-x86_64.AppImage
 rm -f "$OUT" desktop/build/appdir.squashfs

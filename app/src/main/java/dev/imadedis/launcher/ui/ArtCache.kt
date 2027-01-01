@@ -200,7 +200,8 @@ class ArtCache(private val assets: AssetManager, private val font: Typeface, pri
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(0xf6, 0xf4, 0xef); typeface = font; textSize = 40f; textLocale = dev.imadedis.i18n.Tr.locale
         }
-        val margin = if (kind == "disc") 70 else 18
+        if (kind == "disc") { discLabel(c, tp, name); return cap(premultiplied(Shells.composite(assets, kind, tint, label, "stretch", 0.5, 0.5, plastic?.finish ?: dev.imadedis.library.CartColours.Finish.SOLID)), MAX_ART) }
+        val margin = 18
         val width = 320 - margin * 2
         // shrink until the longest word fits on a line, so words are not broken ("ПРИЛОЖЕНИЯ")
         val longest = name.split(' ').maxByOrNull { tp.measureText(it) } ?: name
@@ -218,6 +219,37 @@ class ArtCache(private val assets: AssetManager, private val font: Typeface, pri
         layout.draw(c)
         c.restore()
         return cap(premultiplied(Shells.composite(assets, kind, tint, label, "stretch", 0.5, 0.5, plastic?.finish ?: dev.imadedis.library.CartColours.Finish.SOLID)), MAX_ART)
+    }
+
+    /**
+     * A disc's name goes round the hole, as the shared CartText does on the Linux builds: up to two
+     * lines in the band above the hub, the rest in the band below (it used to be centred over the hole).
+     */
+    private fun discLabel(c: Canvas, tp: TextPaint, name: String) {
+        val size = 320f; val margin = 62; val width = 320 - margin * 2
+        tp.textSize = 34f
+        val longest = name.split(' ').maxByOrNull { tp.measureText(it) } ?: name
+        while (tp.textSize > 22f && tp.measureText(longest) > width) tp.textSize -= 2f
+        var layout: StaticLayout
+        while (true) {
+            layout = StaticLayout.Builder.obtain(name, 0, name.length, tp, width).setMaxLines(4)
+                .setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+            val lineH = tp.fontSpacing
+            if (minOf(layout.lineCount, 2) * lineH <= size * 0.21f || tp.textSize <= 22f) break
+            tp.textSize -= 4f
+        }
+        val lines = (0 until layout.lineCount).map { i ->
+            val end = layout.getEllipsisStart(i).takeIf { it > 0 }?.let { layout.getLineStart(i) + it }
+            name.substring(layout.getLineStart(i), end ?: layout.getLineEnd(i)).trim() + (if (end != null) "…" else "")
+        }.filter { it.isNotEmpty() }
+        val top = lines.take(if (lines.size <= 2) lines.size else (lines.size + 1) / 2)
+        val fm = tp.fontMetrics; val lineH = tp.fontSpacing
+        fun block(ls: List<String>, centreY: Float) {
+            var y = centreY - ls.size * lineH / 2f
+            for (l in ls) { c.drawText(l, (size - tp.measureText(l)) / 2f, y + (lineH - fm.bottom - fm.top) / 2f, tp); y += lineH }
+        }
+        block(top, size * 0.195f)
+        if (lines.size > top.size) block(lines.drop(top.size), size * 0.805f)
     }
 
     /** An app's icon fitted whole on the Android Apps cart, as IMadeDis Web does for imported apps. */

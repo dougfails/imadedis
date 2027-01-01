@@ -16,3 +16,4 @@ desktop/ffmpeg/work/
 desktop/ffmpeg/out/
 __pycache__/
 /IMadeDis-x86_64.AppImage
+/dist/

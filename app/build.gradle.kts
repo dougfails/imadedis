@@ -27,9 +27,18 @@ fun localProp(key: String) = (localProps.getProperty(key) ?: "").replace("\\", "
 val releaseKey = File(System.getenv("IMADEDIS_KEYS") ?: "${System.getProperty("user.home")}/.config/imadedis-release", "imadedis-release.jks")
 val releaseKeyPassword: String? = System.getenv("IMADEDIS_KEY_PASSWORD")
 
+// the licence texts every APK carries (assets/notices/): IMadeDis's GPL, third-party notices, Apache-2.0 for ZXing
+val noticesDir = layout.buildDirectory.dir("generated/notices")
+val copyNotices by tasks.registering(Copy::class) {
+    from(rootProject.file("LICENSE")) { rename { "LICENSE.txt" } }
+    from(rootProject.file("docs/notices"))
+    into(noticesDir.map { it.dir("notices") })
+}
+
 android {
     namespace = "dev.imadedis"
     compileSdk = 35
+    sourceSets.getByName("main").assets.srcDir(noticesDir)
 
     defaultConfig {
         applicationId = "dev.imadedis"
@@ -78,3 +87,5 @@ dependencies {
     // real org.json for JVM unit tests (Android provides it on the device)
     testImplementation("org.json:json:20240303")
 }
+
+tasks.named("preBuild") { dependsOn(copyNotices) }
