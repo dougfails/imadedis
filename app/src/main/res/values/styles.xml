@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launcher's window: before the first frame it shows the loading screen's near-black, not a grey flash. -->
+    <style name="Launcher" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/loading_background</item>
+    </style>
+    <color name="loading_background">#120E0C</color>
+</resources>

@@ -1,0 +1,5 @@
+es_systems.xml and es_find_rules.xml are ES-DE's Android system and emulator tables, copied
+unchanged from https://gitlab.com/es-de/emulationstation-de (resources/systems/android, master
+branch, fetched 2026-12-05). ES-DE is MIT licensed, Copyright (c) Leon Styhre and contributors.
+IMadeDis uses them only to label launch commands and to find emulator packages; the files on the
+device (ES-DE/custom_systems/) take priority.

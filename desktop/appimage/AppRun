@@ -1,0 +1,8 @@
+#!/bin/sh
+# IMadeDis AppImage entry: the program finds its art in usr/share/imadedis/assets and its own
+# libraries (PDFium, libjpeg-turbo) in usr/lib; everything else (SDL2, FreeType, ALSA, OpenSSL,
+# GL) is the system's. Data: ~/IMadeDis, or an IMadeDis folder beside the AppImage (portable).
+HERE="$(dirname "$(readlink -f "$0")")"
+export IMADEDIS_ASSETS="$HERE/usr/share/imadedis/assets"
+export IMADEDIS_LIB="$HERE/usr/lib"
+exec "$HERE/usr/bin/imadedis" "$@"

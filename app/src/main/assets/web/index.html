@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMadeDis Web</title>
+<style>
+:root{--ink:#f6f4ef;--dim:#b9b4a8;--wood:#2b1a12;--panel:#1c1c20;--line:#44342a;--red:#d6262b;--gold:#f4c430}
+*{box-sizing:border-box}
+body{margin:0;font:16px system-ui,sans-serif;color:var(--ink);background:var(--wood) url('/wallpaper?name=active') center/cover fixed}
+header{background:#101012cc;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:2px solid var(--line)}
+h1{font-size:20px;margin:0 12px 0 0}
+nav button{background:none;border:0;color:var(--dim);font:inherit;padding:8px 12px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--red)}
+main{max-width:980px;margin:0 auto;padding:16px}
+.panel{background:#1c1c20ee;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,select,button.btn{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:#2a2a30;color:var(--ink)}
+button.btn{cursor:pointer;background:#3a2a22}
+a.btn{display:inline-block;text-decoration:none;font:inherit;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:#3a2a22;color:var(--ink)}
+button.btn.go{background:var(--red);border-color:var(--red)}
+button.btn.del{background:#2a2a30;color:var(--dim)}
+.item{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #ffffff14}
+.item:first-child{border-top:0}
+.thumb{width:84px;height:64px;object-fit:contain;background:#00000040;border-radius:6px;flex:none}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.tag{font-size:12px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:#101012d8;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.card img{width:100%;height:110px;object-fit:contain;margin-bottom:6px}
+.lprev{height:110px;margin-bottom:6px;border-radius:4px;background:#120e0c;color:#f6f4ef;display:flex;align-items:center;justify-content:center;font:700 26px 'Open Sans',system-ui,sans-serif}
+.card img.lpic{background:#120e0c;border-radius:4px;cursor:default}
+.bez{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;margin-bottom:10px}
+.bez img{width:100%;height:auto;display:block;border-radius:4px;background:#000}
+.bez .side{display:flex;flex-direction:column;gap:6px;min-width:150px}
+.msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#101012;border:1px solid var(--line);padding:10px 16px;border-radius:8px;display:none;max-width:90vw}
+.note{color:var(--dim);font-size:14px}
+.shelf .card img{height:130px;cursor:pointer}
+button.btn:disabled{opacity:.45;cursor:default}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}
+.chip{font-size:12px;padding:2px 8px;border-radius:10px;background:#ffffff14;color:var(--dim)}
+.chip.on{background:#3a2a22;color:var(--ink)}
+.switch{display:flex;gap:6px;align-items:center}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px;margin-top:8px}
+.checks label{display:flex;gap:8px;align-items:center}
+.checks label.off{opacity:.45}
+progress{width:100%;height:14px}
+dialog.studio{background:none;border:0;padding:0;width:min(560px,94vw);color:var(--ink)}dialog.studio::backdrop{background:#000b}#stCanvas{width:100%;display:block;margin:8px 0;border-radius:8px;background:#0006}
+pre.log{background:#0c0c0e;border:1px solid var(--line);border-radius:6px;padding:8px;max-height:260px;overflow:auto;font-size:13px;white-space:pre-wrap;margin:8px 0 0}
+.ok{color:#8fd16a}.bad{color:#ff8a80}
+.mrow{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #ffffff14}.mrow:first-child{border-top:0}.mrow.off{opacity:.5}.mrow .btn{padding:4px 9px}.mrow select{padding:4px 6px;max-width:42%}.mhead{display:flex;gap:8px;align-items:center;margin-bottom:8px}.mhead input{flex:1;min-width:0;font-weight:600}
+</style></head><body>
+<header><h1>IMadeDis Web</h1>
+<nav><button data-t="games" class="on" data-i18n="web.tab_games">Games</button><button data-t="walls" data-i18n="web.tab_walls">Wallpapers</button><button data-t="shelf" data-i18n="web.tab_shelf">Shelf Life</button><button data-t="consoles" data-i18n="web.tab_consoles">Consoles</button><button data-t="scrape" data-i18n="web.tab_scrape">Scraper</button><button data-t="advanced" data-i18n="web.tab_advanced">Advanced</button></nav><span class="note" style="margin-left:auto">IMadeDis</span><button class="btn" id="appexit" hidden data-i18n="web.exit">Exit</button></header>
+<main>
+<section id="games" class="tab">
+ <div class="panel"><div class="row">
+  <select id="sys"></select>
+  <input id="q" data-i18n-ph="web.search_games" placeholder="Search games" style="flex:1;min-width:140px">
+  <select id="fit" data-i18n-title="web.fit_title" title="How the picture fills the label"><option value="cover" data-i18n="web.fit_cover">Fill label (crop)</option><option value="contain" data-i18n="web.fit_contain">Fit whole picture</option><option value="stretch" data-i18n="web.fit_stretch">Stretch to fill</option></select>
+ </div>
+ <div class="row" style="margin-top:10px"><label class="note"><span data-i18n="web.crop_left">Crop focus: left</span> <input id="fx" type="range" min="0" max="100" value="50"> <span data-i18n="web.crop_right">right</span></label><label class="note"><span data-i18n="web.crop_top">top</span> <input id="fy" type="range" min="0" max="100" value="50"> <span data-i18n="web.crop_bottom">bottom</span></label><button class="btn" id="saveDef" data-i18n="web.save_default">Save as default for this system</button><button class="btn" id="rebuild" data-i18n="web.rebuild">Build carts from this system's existing art</button><button class="btn" id="repaint" data-i18n="web.repaint">Repaint this system's carts in their real colours</button></div>
+ <div class="row" style="margin-top:10px"><input id="manual" data-i18n-ph="web.manual_ph" placeholder="Game file name, without .ext" style="flex:1;min-width:180px"><button class="btn" id="manualGo" data-i18n="web.manual_go">Add art for this name</button></div>
+ <p class="note" id="where"></p></div>
+ <div class="panel" id="gamelist"></div>
+</section>
+<section id="walls" class="tab" hidden>
+ <div class="panel"><h3 data-i18n="web.add_wallpaper">Add a wallpaper</h3><div class="row"><input id="wname" data-i18n-ph="web.name" placeholder="Name"><input id="wfile" type="file" accept="image/*"><button class="btn go" id="wgo" data-i18n="web.add">Add</button></div>
+ <p class="note" data-i18n="web.walls_note">IMadeDis launcher wallpapers. Stored once (up to 1920 px) and cropped to fit whatever screen the launcher runs on.</p></div>
+ <div class="panel"><div class="row"><label class="note"><span data-i18n="web.choose_for">Choose for</span> <select id="wscope"><option value="" data-i18n="web.all_systems">All systems</option></select></label><span class="note" id="wnow"></span><button class="btn del" id="wclear" hidden data-i18n="web.use_all_wallpaper">Use the all-systems wallpaper here</button></div></div>
+ <div class="grid" id="wlist"></div>
+ <div class="panel" style="margin-top:22px"><h3 data-i18n="web.slot_heading">Slot along the bottom</h3>
+  <div class="row"><input id="bname" data-i18n-ph="web.name" placeholder="Name"><input id="bfile" type="file" accept="image/*"><label class="note"><span data-i18n="web.slot_line">Slot line</span> <input id="bmouth" type="number" min="5" max="95" value="50" style="width:70px"> <span data-i18n="web.percent_down">% down</span></label><button class="btn go" id="bgo" data-i18n="web.add">Add</button></div>
+  <p class="note" data-i18n="web.slot_note">Your own slot picture is stretched across the bottom eighth of the screen. Carts and discs sink in at the slot line: the picture above it stays behind them, the part below covers them. Automatic uses the leather slot for cart systems and the car CD slot for disc systems.</p>
+  <div class="row"><label class="note"><span data-i18n="web.choose_for">Choose for</span> <select id="bscope"><option value="" data-i18n="web.all_systems">All systems</option><option value="@top" data-i18n="web.main_shelves">Main shelves (systems, Favorites, All Apps)</option></select></label><span class="note" id="bnow"></span><button class="btn del" id="bclear" hidden data-i18n="web.use_all_slot">Use the all-systems slot here</button></div></div>
+ <div id="blist"></div>
+ <div class="panel" style="margin-top:22px"><h3 data-i18n="web.loading_title">Loading screen</h3>
+  <p class="note" data-i18n="web.loading_help">Shown while IMadeDis starts.</p>
+  <div class="row"><button class="btn go" id="lup" data-i18n="web.loading_add">Use a picture of my own</button></div></div>
+ <div class="grid" id="llist"></div>
+</section>
+<section id="shelf" class="tab shelf" hidden>
+ <div class="panel"><div class="row"><select id="ssys"></select>
+  <label class="switch note"><input type="checkbox" data-s="shelfWrap"> <span data-i18n="web.shrink_wrap">Shrink wrap</span></label>
+  <label class="switch note"><input type="checkbox" data-s="shelfDust"> <span data-i18n="web.dust">Dust</span></label>
+  <label class="switch note"><input type="checkbox" data-s="shelfWear"> <span data-i18n="web.wear">Wear</span></label>
+  <label class="switch note"><input type="checkbox" data-s="sounds"> <span data-i18n="web.sounds">Sounds</span></label></div>
+ <div class="row" style="margin-top:10px"><button class="btn" id="sclean" data-i18n="web.clean_all">Clean all carts</button><button class="btn" id="srewrap" data-i18n="web.rewrap">Re-wrap unplayed carts</button></div>
+ <p class="note" data-i18n="web.shelf_note">How each cart has been kept: unplayed games come in shrink wrap, dust gathers after 14, 45 and 90 days untouched, wear builds after 3, 8, 25 and 100 hours of play since the last clean. Play time counts both IMadeDis and ES-DE. Click a cart to see its back and play-time sticker. The handheld shows changes the next time IMadeDis comes to the front.</p></div>
+ <div class="grid" id="slist"></div>
+</section>
+<dialog id="studio" class="studio"><div class="panel" style="margin:0">
+ <h3 id="stTitle" style="margin:0;overflow-wrap:anywhere"></h3>
+ <canvas id="stCanvas"></canvas>
+ <div class="row"><select id="stFit"><option value="cover" data-i18n="web.fit_cover">Fill label (crop)</option><option value="contain" data-i18n="web.fit_contain">Fit whole picture</option><option value="stretch" data-i18n="web.fit_stretch">Stretch to fill</option></select></div>
+ <div class="row" style="margin-top:8px"><label class="note"><span data-i18n="web.crop_left">Crop focus: left</span> <input id="stFx" type="range" min="0" max="100" value="50"> <span data-i18n="web.crop_right">right</span></label><label class="note"><span data-i18n="web.crop_top">top</span> <input id="stFy" type="range" min="0" max="100" value="50"> <span data-i18n="web.crop_bottom">bottom</span></label></div>
+ <p class="note" data-i18n="web.studio_note">Dashed line: the edge of the label. Dotted line: the safe zone; keep names and faces inside it, as wear, stickers and the label's rounded corners can cover the strip outside.</p>
+ <div class="row"><button class="btn go" id="stSave" data-i18n="web.save">Save</button><button class="btn" id="stCancel" data-i18n="web.cancel">Cancel</button></div>
+</div></dialog>
+<section id="consoles" class="tab" hidden>
+ <div class="panel"><p class="note" id="cmode" style="margin:0"></p>
+  <p class="note" data-i18n="web.consoles_note">Your own picture replaces the theme's for that system. A PNG with a see-through background looks best; it is stored at up to 600 px. Remove goes back to the theme's picture.</p></div>
+ <div class="grid" id="clist"></div>
+ <div id="bootbox" hidden><div class="panel"><h3 style="margin-top:0" data-i18n="web.boot_logo">Boot logo</h3>
+  <p class="note" data-i18n="web.boot_logo_note">The picture this handheld shows while it starts, from the next start on. Your picture fills the 720 × 480 screen (cropped to fit).</p>
+  <button class="btn go" id="bootup" data-i18n="web.boot_logo_upload">Upload a picture</button></div>
+  <div class="grid" id="bootlist"></div></div>
+</section>
+<section id="scrape" class="tab" hidden>
+ <div class="panel"><h3 style="margin-top:0" data-i18n="web.where_from">Where from</h3>
+  <div class="row"><label class="switch"><input type="radio" name="src" value="libretro"> <span data-i18n="web.src_libretro">libretro thumbnails</span></label><span class="note" data-i18n="web.src_libretro_note">no account: box art, title screens, screenshots, matched by file name</span></div>
+  <div class="row" style="margin-top:6px"><label class="switch"><input type="radio" name="src" value="screenscraper"> ScreenScraper</label><span class="note" data-i18n="web.src_ss_note">all media and game details, matched by file and checksum</span></div>
+  <div id="ssbox" style="margin-top:12px">
+   <div class="row"><input id="ssuser" data-i18n-ph="web.ss_user_ph" placeholder="ScreenScraper user (optional)" autocomplete="username"><input id="sspass" type="password" data-i18n-ph="web.password" placeholder="Password" autocomplete="current-password"><button class="btn" id="sssave" data-i18n="web.save_account">Save account</button><button class="btn" id="sstest" data-i18n="web.test_login">Test login</button></div>
+   <p class="note" id="ssnote" data-i18n="web.ss_note">Optional, but an account raises your speed and daily limit. It is stored on the handheld only.</p>
+  </div></div>
+ <div class="panel"><h3 style="margin-top:0" data-i18n="web.what_to_fetch">What to fetch</h3>
+  <div class="checks" id="smedia"></div>
+  <div class="checks"><label id="smetaL"><input type="checkbox" id="smeta"> <span data-i18n="web.game_details">Game details (description, release date, genre, players, rating)</span></label></div>
+  <div class="row" style="margin-top:10px"><label class="note"><span data-i18n="web.region">Region</span> <select id="sregion"></select></label><label class="note" id="slangL"><span data-i18n="web.language">Language</span> <select id="slang"></select></label></div>
+  <div class="checks"><label><input type="checkbox" id="sover"> <span data-i18n="web.replace_existing">Replace art and details that are already there</span></label><label><input type="checkbox" id="scarts"> <span data-i18n="web.build_carts_after">Build carts from the new art afterwards</span></label></div>
+  <div class="row" style="margin-top:10px"><label class="switch"><input type="checkbox" id="scons"> <span data-i18n="web.console_pictures">Console pictures for systems that have none (ScreenScraper)</span></label><select id="sconsstyle"><option value="photo" data-i18n="web.console_photo">Photos</option><option value="illustration" data-i18n="web.console_drawing">Drawings</option></select></div>
+ </div>
+ <div class="panel"><h3 style="margin-top:0" data-i18n="web.systems">Systems</h3>
+  <div class="row"><button class="btn" id="sall" data-i18n="web.all">All</button><button class="btn" id="snone" data-i18n="web.none">None</button><span class="note" data-i18n="web.none_means_all">None ticked means all.</span></div>
+  <div class="checks" id="scsys"></div></div>
+ <div class="panel"><div class="row"><button class="btn go" id="sstart" data-i18n="web.start_scraping">Start scraping</button><button class="btn" id="scancel" data-i18n="web.cancel">Cancel</button><button class="btn del" id="sforget" data-i18n="web.forget_misses">Ask again about games ScreenScraper didn't have</button><span class="note" id="sline"></span></div>
+  <progress id="sprog" value="0" max="1" style="margin-top:10px"></progress>
+  <p class="note" id="scounts"></p><pre class="log" id="slog"></pre>
+  <p class="note" data-i18n="web.scrape_note">Only missing art and details are fetched unless "Replace" is ticked. Art goes into IMadeDis's own media folder and details into IMadeDis's own records; ES-DE's files are left alone unless you turn on sharing in the handheld's Start Menu > ES-DE. Requests go one at a time and stay under your account's limits; the run stops before the daily allowance runs out. Keep the IMadeDis Web panel open on the handheld (or "Keep IMadeDis Web running" on) to watch progress here; the scrape itself carries on either way.</p></div>
+</section>
+<section id="advanced" class="tab" hidden>
+ <div class="panel"><h3 style="margin-top:0" data-i18n="web.menu_title">Start Menu</h3>
+  <p class="note" data-i18n="web.menu_note">Move rows between pages, change their order, make sub-menus of your own and rename pages. Close and Exit always stay at the bottom of the main page, and B always goes back. Changes show the next time the menu opens.</p>
+  <div class="row"><button class="btn" id="mnew" data-i18n="web.new_submenu">New sub-menu</button><button class="btn go" id="msave" data-i18n="web.save">Save</button><button class="btn" id="mundo" data-i18n="web.undo_changes">Undo changes</button><button class="btn del" id="mreset" data-i18n="web.reset_menu">Reset to the default</button><span class="note" id="mstate"></span></div>
+ </div>
+ <div id="mpages"></div>
+ <div class="panel" id="bugpanel"><h3 style="margin-top:0" data-i18n="web.bug_report_title">Bug report</h3>
+  <p class="note" data-i18n="web.bug_report_help">Download a text file about this device, its settings and IMadeDis's log, and attach it to a new issue on GitHub.</p>
+  <div class="row"><a class="btn" id="bugdl" href="/api/bug-report" download data-i18n="web.bug_report_download">Download bug report</a></div>
+ </div>
+</section>
+<p class="note" style="margin-top:20px" id="foot" data-i18n="web.foot">Cart art shows in IMadeDis right away. ES-DE needs a restart to see it.</p>
+</main>
+<div class="msg" id="msg"></div>
+<script src="/i18n.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+function plural(n){const l=window.LANG,a=Math.abs(n);if(l==='ru'){if(a%10==1&&a%100!=11)return'one';if(a%10>=2&&a%10<=4&&(a%100<12||a%100>14))return'few';return'many'}if(l==='ja'||l==='zh-CN')return'other';if(l==='pt-BR')return a<=1?'one':'other';return a==1?'one':'other'}
+function T(k,p){let v=(window.L||{})[k];if(v==null)v=(window.LE||{})[k];if(v==null)return k;if(typeof v==='object')v=v[plural(p&&p.n||0)]||v.other;return String(v).replace(/\{(\w+)\}/g,(m,x)=>p&&x in p?p[x]:m)}
+function applyT(){document.documentElement.lang=window.LANG||'en';document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=T(e.dataset.i18nPh));document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=T(e.dataset.i18nTitle))}
+applyT();
+// the in-app browser on the handheld has About > Make a bug report instead (no downloads there)
+if(window.IMadeDisApp){const b=document.getElementById('bugpanel');if(b)b.hidden=true}
+function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='on')for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(k==='class')e.className=v;else e.setAttribute(k,v)}for(const c of kids)e.append(c);return e}
+function say(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',4000)}
+async function api(path,opts){const r=await fetch(path,opts);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||T('web.error_status',{code:r.status}));return j}
+function pick(accept,cb){const i=h('input',{type:'file',accept});i.addEventListener('change',()=>{if(i.files[0])cb(i.files[0])});i.click()}
+const post=(path,file)=>api(path,{method:'POST',body:file,headers:{'Content-Type':file.type||'application/octet-stream'}});
+const qs=o=>new URLSearchParams(o).toString();
+const fitq=()=>({fit:$('#fit').value,fx:$('#fx').value/100,fy:$('#fy').value/100});
+// ---- Cart Studio preview: the picture on the system's blank shell, live, before it is saved (same fit as the server's ShellArt.fit)
+const studio={};
+function loadImg(src){return new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>bad(new Error(T('web.error_status',{code:'image'})));i.src=src})}
+async function openStudio(o){const sys=$('#sys').value;
+ const[info,shell,pic]=await Promise.all([api('/api/shell-info?'+qs({system:sys})),loadImg('/api/shell?'+qs({system:sys,stem:o.stem})),
+  o.file?loadImg(URL.createObjectURL(o.file)):loadImg('/api/label?'+qs({system:sys,stem:o.stem,t:Date.now()}))]);
+ Object.assign(studio,{o,sys,info,shell,pic});
+ $('#stTitle').textContent=o.stem;$('#stFit').value=$('#fit').value;$('#stFx').value=$('#fx').value;$('#stFy').value=$('#fy').value;
+ const c=$('#stCanvas');c.width=info.w*2;c.height=info.h*2;drawStudio();$('#studio').showModal()}
+function drawStudio(){const{info,shell,pic}=studio;if(!info)return;const c=$('#stCanvas'),x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,info.w,info.h);
+ x.drawImage(shell,0,0,info.w,info.h);
+ const disc=!info.label,r=disc?{x:0,y:0,w:info.w,h:info.h}:info.label,mode=$('#stFit').value,fx=$('#stFx').value/100,fy=$('#stFy').value/100;
+ $('#stFx').disabled=$('#stFy').disabled=mode!=='cover';
+ const cx=info.w/2,cy=info.h/2,R=info.w/2;
+ const area=(inset)=>{x.beginPath();if(disc){x.arc(cx,cy,R*(info.ringOut-inset),0,Math.PI*2);x.arc(cx,cy,R*(info.ringIn+inset),0,Math.PI*2,true)}
+  else{const ix=r.w*inset,iy=r.h*inset;x.roundRect?x.roundRect(r.x+ix,r.y+iy,r.w-2*ix,r.h-2*iy,5):x.rect(r.x+ix,r.y+iy,r.w-2*ix,r.h-2*iy)}};
+ x.save();area(0);x.clip('evenodd');x.fillStyle=info.paper;x.fillRect(r.x,r.y,r.w,r.h);
+ if(mode==='stretch')x.drawImage(pic,r.x,r.y,r.w,r.h);
+ else if(mode==='contain'){const k=Math.min(r.w/pic.width,r.h/pic.height),w=Math.round(pic.width*k),h=Math.round(pic.height*k);x.drawImage(pic,r.x+Math.floor((r.w-w)/2),r.y+Math.floor((r.h-h)/2),w,h)}
+ else{const k=Math.max(r.w/pic.width,r.h/pic.height),w=Math.max(r.w,Math.round(pic.width*k)),h=Math.max(r.h,Math.round(pic.height*k));x.drawImage(pic,r.x-Math.round((w-r.w)*fx),r.y-Math.round((h-r.h)*fy),w,h)}
+ x.restore();
+ x.lineWidth=1.2;x.strokeStyle='#fff';x.setLineDash([5,4]);area(0);x.stroke();x.strokeStyle='#f4c430';x.setLineDash([1.5,3]);area(disc?0.05:0.08);x.stroke();x.setLineDash([])}
+['#stFit','#stFx','#stFy'].forEach(q=>$(q).addEventListener('input',drawStudio));
+$('#stCancel').addEventListener('click',()=>$('#studio').close());
+$('#stSave').addEventListener('click',async()=>{const{o,sys}=studio,q={system:sys,stem:o.stem,fit:$('#stFit').value,fx:$('#stFx').value/100,fy:$('#stFy').value/100};
+ $('#studio').close();try{if(o.file){say(T('web.building_cart'));await post('/api/art?'+qs(q),o.file)}else{say(T('web.refitting'));await api('/api/refit?'+qs(q),{method:'POST'})}say(T('web.saved'));loadGames()}catch(e){say(e.message)}});
+async function loadDefaults(){const d=await api('/api/defaults?'+qs({system:$('#sys').value}));$('#fit').value=d.fit;$('#fx').value=Math.round(d.fx*100);$('#fy').value=Math.round(d.fy*100)}
+let games=[];
+async function loadSystems(){const[info,s]=await Promise.all([api('/api/info'),api('/api/systems')]);$('#where').textContent=T('web.art_saved_in',{path:info.media})+'  |  '+(info.roms?T('web.games_listed_from',{path:info.roms}):T('web.no_rom_folder'));const sel=$('#sys');sel.replaceChildren(...s.map(x=>h('option',{value:x.id},x.name+' ('+x.id+')')));loadDefaults().catch(()=>{});loadGames()}
+async function loadGames(){games=await api('/api/games?'+qs({system:$('#sys').value}));renderGames()}
+function renderGames(){const f=$('#q').value.toLowerCase(),box=$('#gamelist');const rows=games.filter(g=>g.stem.toLowerCase().includes(f)).slice(0,300).map(g=>{
+ const img=h('img',{class:'thumb',alt:''});if(g.cart)img.src='/api/cart?'+qs({system:$('#sys').value,stem:g.stem,t:Date.now()});
+ const up=h('button',{class:'btn go',on:{click:()=>pick('image/*',f=>openStudio({stem:g.stem,file:f}).catch(e=>say(e.message)))}},g.label?T('web.replace_art'):T('web.upload_art'));
+ const kids=[img,h('div',{class:'grow'},g.stem,h('div',{class:'tag'},g.label?T('web.custom_cart'):'')),up];
+ if(g.label)kids.push(h('button',{class:'btn',on:{click:()=>openStudio({stem:g.stem}).catch(e=>say(e.message))}},T('web.refit')));
+ if(g.label)kids.push(h('button',{class:'btn del',on:{click:async()=>{if(!confirm(T('web.remove_cart_q')))return;try{await api('/api/art?'+qs({system:$('#sys').value,stem:g.stem}),{method:'DELETE'});loadGames()}catch(e){say(e.message)}}}},T('web.remove')));
+ const det=h('button',{class:'btn',on:{click:()=>toggleDetails(row,g.stem)}},T('web.details'));kids.push(det);
+ const row=h('div',{class:'item'},...kids);return h('div',{},row)});
+ box.replaceChildren(...(rows.length?rows:[h('div',{class:'note'},T('web.no_games'))]))}
+async function toggleDetails(row,stem){
+ const open=row.nextSibling;if(open&&open.classList&&open.classList.contains('edit')){open.remove();return}
+ const sys=$('#sys').value;let d;try{d=await api('/api/game/details?'+qs({system:sys,stem}))}catch(e){return say(e.message)}
+ const f={};const field=(k,label,tag='input',attrs={})=>{const el=h(tag,{id:'d_'+k,...attrs});el.value=d[k]==null?'':d[k];f[k]=el;
+  const mark=d.edited.includes(k)?h('span',{class:'tag'},' '+T('web.edited')):'';return h('label',{class:'note',style:'display:flex;flex-direction:column;gap:4px'},h('span',{},label,mark),el)};
+ const box=h('div',{class:'panel edit',style:'margin:6px 0 12px'},
+  h('div',{class:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(200px,1fr))'},
+   field('name',T('web.d_name')),field('releasedate',T('web.d_released'),'input',{type:'date'}),field('developer',T('web.d_developer')),
+   field('publisher',T('web.d_publisher')),field('genre',T('web.d_genre')),field('players',T('web.d_players'),'input',{placeholder:'1-2'}),
+   field('rating',T('web.d_rating'),'input',{type:'number',min:0,max:5,step:0.5})),
+  field('desc',T('web.d_desc'),'textarea',{rows:6,style:'width:100%;font:inherit;background:#2a2a30;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px'}),
+  h('p',{class:'note'},T('web.details_note')),
+  h('div',{class:'row'},
+   h('button',{class:'btn go',on:{click:async()=>{const o={};for(const k in f)o[k]=f[k].value;try{await jpost('/api/game/details?'+qs({system:sys,stem}),o);say(T('web.saved'));box.remove();toggleDetails(row,stem)}catch(e){say(e.message)}}}},T('web.save')),
+   h('button',{class:'btn',on:{click:()=>pick('image/*',async file=>{try{say(T('web.uploading'));await post('/api/game/media?'+qs({system:sys,stem,kind:'covers'}),file);say(T('web.saved'));box.remove();toggleDetails(row,stem)}catch(e){say(e.message)}})}},d.cover?T('web.replace_box'):T('web.add_box')),
+   h('button',{class:'btn',on:{click:()=>pick('application/pdf',async file=>{try{say(T('web.uploading'));await post('/api/game/media?'+qs({system:sys,stem,kind:'manuals'}),file);say(T('web.saved'));box.remove();toggleDetails(row,stem)}catch(e){say(e.message)}})}},d.manual?T('web.replace_manual'):T('web.add_manual')),
+   d.ownCover?h('button',{class:'btn del',on:{click:async()=>{try{await api('/api/game/media?'+qs({system:sys,stem,kind:'covers'}),{method:'DELETE'});box.remove();toggleDetails(row,stem)}catch(e){say(e.message)}}}},T('web.remove_box')):'',
+   d.ownManual?h('button',{class:'btn del',on:{click:async()=>{try{await api('/api/game/media?'+qs({system:sys,stem,kind:'manuals'}),{method:'DELETE'});box.remove();toggleDetails(row,stem)}catch(e){say(e.message)}}}},T('web.remove_manual')):''));
+ row.after(box)}
+$('#sys').addEventListener('change',()=>{loadDefaults().catch(()=>{});loadGames()});
+$('#rebuild').addEventListener('click',async()=>{if(!confirm(T('web.rebuild_q')))return;try{say(T('web.building_carts'));const r=await api('/api/rebuild?'+qs({system:$('#sys').value}),{method:'POST'});say(T('web.built_carts',{made:r.made,skipped:r.skipped})+(r.failed?' '+T('web.n_failed',{n:r.failed}):''));loadGames()}catch(e){say(e.message)}});
+$('#repaint').addEventListener('click',async()=>{if(!confirm(T('web.repaint_q')))return;try{say(T('web.building_carts'));const r=await api('/api/rebuild?'+qs({system:$('#sys').value,force:1}),{method:'POST'});say(T('web.repainted',{n:r.made}));loadGames()}catch(e){say(e.message)}});
+$('#saveDef').addEventListener('click',async()=>{try{await api('/api/defaults?'+qs({system:$('#sys').value,...fitq()}),{method:'POST'});say(T('web.saved_default'))}catch(e){say(e.message)}});$('#q').addEventListener('input',renderGames);
+$('#manualGo').addEventListener('click',()=>{const stem=$('#manual').value.trim();if(!stem)return say(T('web.type_name_first'));pick('image/*',f=>openStudio({stem,file:f}).then(()=>{$('#manual').value=''}).catch(e=>say(e.message)))});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!==b.dataset.t);$('#foot').hidden=b.dataset.t!=='games';if(b.dataset.t==='walls'){loadWalls();loadBezels().catch(e=>say(e.message));loadLoading().catch(e=>say(e.message))}if(b.dataset.t==='shelf')loadShelf().catch(e=>say(e.message));if(b.dataset.t==='consoles'){loadConsoles().catch(e=>say(e.message));loadBoot()}if(b.dataset.t==='scrape')loadScrape().catch(e=>say(e.message));if(b.dataset.t==='advanced')loadMenu().catch(e=>say(e.message))}));
+let wsysLoaded=false;
+async function loadWalls(){const w=await api('/api/wallpapers');
+ document.body.style.backgroundImage="url('/wallpaper?name=active&t="+Date.now()+"')"; // follow the active wallpaper
+ if(!wsysLoaded){const s=await api('/api/library/systems');$('#wscope').append(...s.map(x=>h('option',{value:x.name},x.fullName+' ('+x.name+')')));wsysLoaded=true}
+ const scope=$('#wscope').value,override=scope?w.systems[scope]:null,current=override||w.active,label=n=>(w.wallpapers.find(x=>x.name===n)||{label:n}).label;
+ $('#wnow').textContent=scope?(override?T('web.using',{name:label(override)}):T('web.using_all_wallpaper',{name:label(w.active)})):T('web.using',{name:label(w.active)});
+ $('#wclear').hidden=!override;
+ $('#wlist').replaceChildren(...w.wallpapers.map(x=>{const kids=[h('img',{src:'/wallpaper?'+qs({name:x.name,t:Date.now()}),alt:''}),h('div',{},x.label)];
+  kids.push(x.name===current?h('div',{class:'tag'},T('web.in_use')):h('button',{class:'btn go',on:{click:async()=>{try{await api('/api/wallpaper-active?'+qs({name:x.name,system:scope}),{method:'POST'});say(T('web.saved'));loadWalls()}catch(e){say(e.message)}}}},T('web.use')));
+  if(!x.builtin)kids.push(h('button',{class:'btn del',on:{click:async()=>{if(!confirm(T('web.remove_name_q',{name:x.label})))return;try{await api('/api/wallpaper?'+qs({name:x.name}),{method:'DELETE'});loadWalls()}catch(e){say(e.message)}}}},T('web.remove')));
+  return h('div',{class:'card'},...kids)}))}
+$('#wscope').addEventListener('change',()=>loadWalls().catch(e=>say(e.message)));
+// loading screen: automatic (IMadeDis until something is changed, then YouMadeDis), either wordmark, or the user's picture
+async function loadLoading(){const d=await api('/api/loading');
+ const word=w=>h('div',{class:'lprev'},w);
+ const cards=[['auto',word(d.autoWord),T('web.loading_auto',{word:d.autoWord})],['imadedis',word('IMadeDis'),'IMadeDis'],['youmadedis',word('YouMadeDis'),'YouMadeDis']];
+ if(d.hasPicture)cards.push(['picture',h('img',{class:'lpic',src:'/loading-picture?t='+Date.now(),alt:''}),T('web.loading_picture')]);
+ $('#llist').replaceChildren(...cards.map(([m,prev,label])=>{const kids=[prev,h('div',{},label)];
+  kids.push(m===d.mode?h('div',{class:'tag'},T('web.in_use')):h('button',{class:'btn go',on:{click:async()=>{try{await api('/api/loading?'+qs({mode:m}),{method:'POST'});say(T('web.saved'));loadLoading()}catch(e){say(e.message)}}}},T('web.use')));
+  if(m==='picture')kids.push(h('button',{class:'btn del',on:{click:async()=>{if(!confirm(T('web.loading_remove_confirm')))return;try{await api('/api/loading-picture',{method:'DELETE'});loadLoading()}catch(e){say(e.message)}}}},T('web.loading_remove')));
+  return h('div',{class:'card'},...kids)}))}
+$('#lup').addEventListener('click',()=>pick('image/*',async f=>{try{say(T('web.uploading'));await post('/api/loading-picture',f);say(T('web.saved'));loadLoading()}catch(e){say(e.message)}}));
+async function loadConsoles(){const d=await api('/api/consoles');
+ $('#cmode').textContent=d.mode==='consoles'?T('web.cmode_consoles'):T('web.cmode_carts');
+ $('#clist').replaceChildren(...d.systems.map(x=>{const file=h('input',{type:'file',accept:'image/*',style:'display:none'});
+  file.addEventListener('change',async()=>{const f=file.files[0];if(!f)return;try{say(T('web.uploading'));await post('/api/console?'+qs({system:x.system}),f);say(T('web.saved_handheld'));loadConsoles()}catch(e){say(e.message)}});
+  const kids=[h('img',{src:'/console?'+qs({system:x.system,t:Date.now()}),alt:x.fullName}),h('div',{},x.fullName),h('div',{class:'chips'},h('span',{class:'chip'+(x.custom?' on':'')},x.source)),file,
+   h('button',{class:'btn go',on:{click:()=>file.click()}},x.custom?T('web.replace'):T('web.upload'))];
+  if(x.custom)kids.push(h('button',{class:'btn del',on:{click:async()=>{if(!confirm(T('web.remove_console_q',{system:x.fullName})))return;try{await api('/api/console?'+qs({system:x.system}),{method:'DELETE'});say(T('web.back_to_theme'));loadConsoles()}catch(e){say(e.message)}}}},T('web.remove')));
+  return h('div',{class:'card'},...kids)}))}
+async function loadBoot(){let d;try{d=await api('/api/bootlogo')}catch(e){$('#bootbox').hidden=true;return}
+ $('#bootbox').hidden=false;
+ $('#bootlist').replaceChildren(...d.choices.map(c=>{const on=d.installed===c.id;
+  const kids=[h('img',{src:'/bootlogo?'+qs({name:c.id,t:Date.now()}),alt:c.label}),h('div',{},c.label),h('div',{class:'chips'},h('span',{class:'chip'+(on?' on':'')},on?T('web.boot_logo_installed'):''))];
+  if(!on)kids.push(h('button',{class:'btn go',on:{click:async()=>{try{say(T('web.saving'));await api('/api/bootlogo-active?'+qs({name:c.id}),{method:'POST'});say(T('web.boot_logo_set'));loadBoot()}catch(e){say(e.message)}}}},T('web.boot_logo_use')));
+  if(c.id==='custom')kids.push(h('button',{class:'btn del',on:{click:async()=>{if(!confirm(T('web.remove_name_q',{name:c.label})))return;try{await api('/api/bootlogo',{method:'DELETE'});loadBoot()}catch(e){say(e.message)}}}},T('web.remove')));
+  return h('div',{class:'card'},...kids)}))}
+$('#bootup').addEventListener('click',()=>pick('image/*',async f=>{try{say(T('web.uploading'));await post('/api/bootlogo?install=1',f);say(T('web.boot_logo_set'));loadBoot()}catch(e){say(e.message)}}));
+let bsysLoaded=false;
+async function loadBezels(){const b=await api('/api/bezels');
+ if(!bsysLoaded){const s=await api('/api/library/systems');$('#bscope').append(...s.map(x=>h('option',{value:x.name},x.fullName+' ('+x.name+')')));bsysLoaded=true}
+ const scope=$('#bscope').value,top=scope==='@top',override=top?(b.top||null):scope?b.systems[scope]:null,current=scope?(override||null):b.global,label=n=>n==='auto'?T('web.automatic'):(b.bezels.find(x=>x.name===n)||{label:n}).label;
+ $('#bnow').textContent=top?(override?T('web.using',{name:label(override)}):T('web.using_system_slot')):scope?(override?T('web.using',{name:label(override)}):T('web.using_all_slot',{name:label(b.global)})):T('web.using',{name:label(b.global)});
+ $('#bclear').textContent=top?T('web.follow_system'):T('web.use_all_slot');
+ $('#bclear').hidden=!override;
+ const use=n=>async()=>{try{await api('/api/bezel-active?'+qs({name:n,system:scope}),{method:'POST'});say(T('web.saved_handheld'));loadBezels()}catch(e){say(e.message)}};
+ const rows=[];
+ if(!scope)rows.push(h('div',{class:'panel bez'},h('div',{},h('b',{},T('web.automatic')),h('div',{class:'note'},T('web.automatic_note'))),
+  h('div',{class:'side'},current==='auto'?h('div',{class:'tag'},T('web.in_use')):h('button',{class:'btn go',on:{click:use('auto')}},T('web.use')))));
+ for(const x of b.bezels){const img=x.name==='none'?h('div',{class:'note',style:'padding:18px 4px'},T('web.no_slot_note')):h('img',{src:'/bezel?'+qs({name:x.name,line:x.builtin?0:1,t:Date.now()}),alt:x.label});
+  const side=[current===x.name?h('div',{class:'tag'},T('web.in_use')):h('button',{class:'btn go',on:{click:use(x.name)}},T('web.use'))];
+  if(!x.builtin){const r=h('input',{type:'range',min:5,max:95,value:Math.round(x.mouth*100)});
+   r.addEventListener('input',()=>{img.src='/bezel?'+qs({name:x.name,line:1,mouth:r.value/100})});
+   r.addEventListener('change',async()=>{try{await api('/api/bezel-mouth?'+qs({name:x.name,mouth:r.value/100}),{method:'POST'});say(T('web.slot_line_saved'))}catch(e){say(e.message)}});
+   side.push(h('label',{class:'note'},T('web.slot_line'),r));
+   side.push(h('button',{class:'btn del',on:{click:async()=>{if(!confirm(T('web.remove_name_q',{name:x.label})))return;try{await api('/api/bezel?'+qs({name:x.name}),{method:'DELETE'});loadBezels()}catch(e){say(e.message)}}}},T('web.remove')))}
+  rows.push(h('div',{class:'panel bez'},h('div',{},img,h('div',{style:'margin-top:4px'},x.label)),h('div',{class:'side'},...side)))}
+ $('#blist').replaceChildren(...rows)}
+$('#bscope').addEventListener('change',()=>loadBezels().catch(e=>say(e.message)));
+$('#bclear').addEventListener('click',async()=>{try{await api('/api/bezel-active?'+qs({name:'',system:$('#bscope').value}),{method:'POST'});loadBezels()}catch(e){say(e.message)}});
+$('#bgo').addEventListener('click',async()=>{const f=$('#bfile').files[0],n=$('#bname').value.trim(),m=Math.min(95,Math.max(5,+$('#bmouth').value||50));if(!f||!n)return say(T('web.choose_picture_name'));try{say(T('web.adding'));await post('/api/bezel?'+qs({label:n,mouth:m/100}),f);say(T('web.added'));$('#bfile').value='';$('#bname').value='';loadBezels()}catch(e){say(e.message)}});
+$('#wclear').addEventListener('click',async()=>{try{await api('/api/wallpaper-active?'+qs({name:'',system:$('#wscope').value}),{method:'POST'});loadWalls()}catch(e){say(e.message)}});
+$('#wgo').addEventListener('click',async()=>{const f=$('#wfile').files[0],n=$('#wname').value.trim();if(!f||!n)return say(T('web.choose_picture_name'));try{say(T('web.adding'));await post('/api/wallpaper?'+qs({label:n}),f);say(T('web.added'));$('#wfile').value='';$('#wname').value='';loadWalls()}catch(e){say(e.message)}});
+let ssysLoaded=false;
+const level=(n,names)=>names[n]||'';
+async function loadShelf(){const sys=$('#ssys').value;const d=await api('/api/shelf?'+qs({system:sys}));
+ if(!ssysLoaded){$('#ssys').replaceChildren(...d.systems.map(x=>h('option',{value:x.name},x.fullName)));ssysLoaded=true;if(d.systems.length)return loadShelf()}
+ document.querySelectorAll('#shelf [data-s]').forEach(c=>c.checked=!!d.switches[c.dataset.s]);
+ $('#srewrap').disabled=!d.anyOpened;
+ $('#slist').replaceChildren(...(d.games||[]).map(g=>{let back=false;
+  const src=b=>'/api/shelf/cart?'+qs({system:sys,id:g.id,back:b?1:0,k:g.key,t:g.seconds});
+  const img=h('img',{src:src(false),alt:g.name,title:g.hasBack?T('web.click_turn_over'):''});
+  if(g.hasBack)img.addEventListener('click',()=>{back=!back;img.src=src(back)});
+  const chips=[];if(g.wrap)chips.push(T('web.chip_wrapped'));if(g.dust)chips.push(T('web.chip_dust'+g.dust));if(g.wear)chips.push(T('web.chip_wear'+g.wear));const clean=!chips.length;if(clean)chips.push(T('web.chip_clean'));
+  const kids=[img,h('div',{},g.name),h('div',{class:'chips'},...chips.map(c=>h('span',{class:'chip'+(clean?'':' on')},c))),
+   h('div',{class:'note'},(g.playTime?T('web.played',{time:g.playTime}):T('web.never_played'))+(g.idleDays!=null&&g.idleDays>0?' · '+T('web.untouched_days',{n:g.idleDays}):''))];
+  if(g.dust||g.wear)kids.push(h('button',{class:'btn',on:{click:async()=>{try{await api('/api/shelf/clean?'+qs({system:sys,id:g.id}),{method:'POST'});say(T('web.wiped_clean'));loadShelf()}catch(e){say(e.message)}}}},T('web.clean')));
+  if(g.played)kids.push(h('button',{class:'btn',on:{click:async()=>{if(!confirm(T('web.reset_q',{game:g.name})))return;try{await api('/api/shelf/reset?'+qs({system:sys,id:g.id}),{method:'POST'});say(T('web.unplayed_again',{game:g.name}));loadShelf()}catch(e){say(e.message)}}}},T('web.reset_unplayed')));
+  return h('div',{class:'card'},...kids)}))}
+$('#ssys').addEventListener('change',()=>loadShelf().catch(e=>say(e.message)));
+document.querySelectorAll('#shelf [data-s]').forEach(c=>c.addEventListener('change',async()=>{try{await api('/api/shelf/switch?'+qs({name:c.dataset.s,on:c.checked?1:0}),{method:'POST'});loadShelf()}catch(e){say(e.message)}}));
+$('#sclean').addEventListener('click',async()=>{if(!confirm(T('web.clean_all_q')))return;try{const r=await api('/api/shelf/clean-all',{method:'POST'});say(T('web.cleaned_n',{n:r.cleaned}));loadShelf()}catch(e){say(e.message)}});
+$('#srewrap').addEventListener('click',async()=>{try{await api('/api/shelf/rewrap',{method:'POST'});say(T('web.rewrapped'));loadShelf()}catch(e){say(e.message)}});
+let sinfo=null,spoll=null;
+const jpost=(path,o)=>api(path,{method:'POST',body:JSON.stringify(o||{}),headers:{'Content-Type':'application/json'}});
+function sopts(){const src=(document.querySelector('input[name=src]:checked')||{}).value||'libretro';
+ return {source:src,media:[...document.querySelectorAll('#smedia input:checked')].map(c=>c.value),metadata:$('#smeta').checked,
+  region:$('#sregion').value,language:$('#slang').value,overwrite:$('#sover').checked,buildCarts:$('#scarts').checked,consoles:$('#scons').checked,consoleStyle:$('#sconsstyle').value,
+  systems:[...document.querySelectorAll('#scsys input:checked')].map(c=>c.value)}}
+function srefresh(){const ss=sopts().source==='screenscraper';$('#ssbox').hidden=!ss;$('#smetaL').classList.toggle('off',!ss);$('#smeta').disabled=!ss;$('#slangL').hidden=!ss;
+ document.querySelectorAll('#smedia label').forEach(l=>{const lr=l.dataset.lr==='1';l.classList.toggle('off',!ss&&!lr);l.querySelector('input').disabled=!ss&&!lr});
+ document.querySelectorAll('#scsys label').forEach(l=>{const ok=ss?l.dataset.ss==='1':l.dataset.lr==='1';l.classList.toggle('off',!ok)})}
+async function loadScrape(){sinfo=await api('/api/scrape');const o=sinfo.options;
+ document.querySelectorAll('input[name=src]').forEach(r=>r.checked=r.value===o.source);
+ $('#smedia').replaceChildren(...sinfo.media.map(m=>{const l=h('label',{'data-lr':m.libretro?'1':'0'},h('input',{type:'checkbox',value:m.id}),m.label+(m.libretro?'':' *'));l.querySelector('input').checked=o.media.includes(m.id);return l}));
+ $('#smeta').checked=o.metadata;$('#sover').checked=o.overwrite;$('#scarts').checked=o.buildCarts;$('#scons').checked=!!o.consoles;$('#sconsstyle').value=o.consoleStyle||'photo';
+ $('#sregion').replaceChildren(...sinfo.regions.map(r=>h('option',{value:r.id},r.label)));$('#sregion').value=o.region;
+ $('#slang').replaceChildren(...sinfo.languages.map(x=>h('option',{value:x},x)));$('#slang').value=o.language;
+ $('#scsys').replaceChildren(...sinfo.systems.map(x=>{const l=h('label',{'data-lr':x.libretro?'1':'0','data-ss':x.screenscraper?'1':'0'},h('input',{type:'checkbox',value:x.name}),x.fullName+' ('+x.games+')');l.querySelector('input').checked=o.systems.includes(x.name);return l}));
+ $('#ssuser').value=sinfo.account.user||'';$('#sspass').value='';$('#sspass').placeholder=sinfo.account.hasPassword?T('web.password_saved'):T('web.password');
+ if(!sinfo.devCredentials)$('#ssnote').textContent=T('web.no_dev_creds');
+ srefresh();showStatus(sinfo.status);if(sinfo.status.running)startPoll()}
+function showStatus(st){const tot=Math.max(1,st.gamesTotal);$('#sprog').max=tot;$('#sprog').value=st.gamesDone;
+ $('#sline').textContent=st.running?(T('web.scraping_system',{system:st.system})+(st.game?': '+st.game:'')):(st.stopReason||(st.log.length?T('web.finished'):''));
+ $('#sline').className='note '+(st.running?'':(st.stopReason&&st.stopReason!==T('scrape.done')?'bad':'ok'));
+ $('#scounts').textContent=st.gamesTotal?(T('web.counts',{done:st.gamesDone,total:st.gamesTotal,files:st.files,details:st.details,missing:st.notFound,skipped:st.skipped})+(st.failed?' · '+T('web.n_failed',{n:st.failed}):'')+(st.quota?' · '+T('web.ss_today',{used:st.quota.today,max:st.quota.perDay}):'')):'';
+ $('#slog').textContent=st.log.join('\n');$('#slog').scrollTop=1e9;$('#sstart').disabled=st.running;$('#scancel').disabled=!st.running}
+function startPoll(){clearInterval(spoll);spoll=setInterval(async()=>{try{const st=await api('/api/scrape/status');showStatus(st);if(!st.running){clearInterval(spoll);spoll=null}}catch(e){}},1500)}
+$('#scrape').addEventListener('change',e=>{srefresh();if(e.target.id==='ssuser'||e.target.id==='sspass')return;jpost('/api/scrape/options',sopts()).catch(()=>{})});
+$('#sall').addEventListener('click',()=>{document.querySelectorAll('#scsys input').forEach(c=>c.checked=true);jpost('/api/scrape/options',sopts())});
+$('#snone').addEventListener('click',()=>{document.querySelectorAll('#scsys input').forEach(c=>c.checked=false);jpost('/api/scrape/options',sopts())});
+$('#sssave').addEventListener('click',async()=>{const o={user:$('#ssuser').value.trim()};if($('#sspass').value)o.password=$('#sspass').value;try{await jpost('/api/scrape/account',o);say(o.user?T('web.account_saved'):T('web.account_removed'));loadScrape()}catch(e){say(e.message)}});
+$('#sstest').addEventListener('click',async()=>{try{say(T('web.asking_ss'));const r=await jpost('/api/scrape/test');say(r.ok?(r.devOnly?r.message:T('web.signed_in_as',{user:r.user,perDay:r.perDay,today:r.today,perMin:r.perMin,threads:r.threads})):r.error)}catch(e){say(e.message)}});
+$('#sstart').addEventListener('click',async()=>{const o=sopts();if(o.overwrite&&!confirm(T('web.replace_q')))return;try{await jpost('/api/scrape/start',o);say(T('web.scraping_started'));startPoll()}catch(e){say(e.message)}});
+$('#sforget').addEventListener('click',async()=>{try{const r=await jpost('/api/scrape/forget');say(T('web.forgot',{n:r.forgot}))}catch(e){say(e.message)}});
+$('#scancel').addEventListener('click',()=>jpost('/api/scrape/cancel').then(()=>say(T('web.stopping'))).catch(e=>say(e.message)));
+if(window.IMadeDisApp){$('#appexit').hidden=false;$('#appexit').addEventListener('click',()=>IMadeDisApp.exit())}
+loadSystems().catch(e=>say(e.message));
+
+// ---- Advanced: the Start Menu's layout (menu_layout.json; /api/menu)
+let menuL=null,menuDirty=false;
+function menuMark(d){menuDirty=d;$('#mstate').textContent=d?T('web.unsaved_changes'):''}
+async function loadMenu(){menuL=await api('/api/menu');menuMark(false);renderMenu()}
+function mpage(id){return menuL.pages.find(p=>p.id===id)}
+function renderMenu(){const box=$('#mpages');box.replaceChildren();
+ const editable=menuL.pages.filter(p=>!p.fixed);
+ for(const p of menuL.pages){const card=h('div',{class:'panel'});
+  const title=h('input',{value:p.title,placeholder:p.defaultTitle,'aria-label':T('web.page_name')});
+  title.addEventListener('input',()=>{p.title=title.value.trim()||p.defaultTitle;menuMark(true);for(const q of menuL.pages)for(const r of q.rows)if(r.id==='page:'+p.id)r.label=p.title});
+  if(p.id==='start'){title.disabled=true}
+  const head=h('div',{class:'mhead'},title);
+  if(p.custom)head.append(h('button',{class:'btn del',on:{click:()=>{if(!confirm(T('web.delete_submenu_q',{name:p.title})))return;menuL.pages=menuL.pages.filter(x=>x!==p);for(const q of menuL.pages)q.rows=q.rows.filter(r=>r.id!=='page:'+p.id);menuMark(true);renderMenu()}}},T('web.delete')));
+  if(!p.on)head.append(h('span',{class:'tag'},T('web.not_on_this_device')));
+  card.append(head);
+  if(p.fixed){card.append(h('p',{class:'note'},T('web.fixed_page')));box.append(card);continue}
+  if(!p.rows.length)card.append(h('p',{class:'note'},T('web.empty_page')));
+  p.rows.forEach((r,i)=>{const line=h('div',{class:'mrow'+(r.on?'':' off')});
+   line.append(h('span',{class:'grow'},(r.link?'\u25B8 ':'')+r.label,r.link?h('span',{class:'tag'},'  '+T('web.submenu')):'',r.on?'':h('span',{class:'tag'},'  '+T('web.not_on_this_device'))));
+   const up=h('button',{class:'btn',title:T('web.up'),on:{click:()=>{if(i>0){[p.rows[i-1],p.rows[i]]=[p.rows[i],p.rows[i-1]];menuMark(true);renderMenu()}}}},'\u2191');
+   const dn=h('button',{class:'btn',title:T('web.down'),on:{click:()=>{if(i<p.rows.length-1){[p.rows[i+1],p.rows[i]]=[p.rows[i],p.rows[i+1]];menuMark(true);renderMenu()}}}},'\u2193');
+   const mv=h('select',{'aria-label':T('web.move_to')},h('option',{value:''},T('web.move_to')));
+   for(const q of editable)if(q!==p&&!(r.link&&r.id==='page:'+q.id))mv.append(h('option',{value:q.id},q.title));
+   mv.addEventListener('change',()=>{const q=mpage(mv.value);if(!q)return;p.rows.splice(i,1);q.rows.push(r);menuMark(true);renderMenu();say(T('web.moved_to',{name:q.title}))});
+   line.append(up,dn,mv);card.append(line)});
+  box.append(card)}}
+$('#mnew').addEventListener('click',()=>{const name=(prompt(T('web.submenu_name_q'))||'').trim().slice(0,40);if(!name)return;let n=1;while(mpage('custom-'+n))n++;const id='custom-'+n;
+ menuL.pages.push({id,title:name,defaultTitle:name,custom:true,fixed:false,on:true,rows:[]});mpage('start').rows.unshift({id:'page:'+id,label:name,link:true,on:true});menuMark(true);renderMenu();say(T('web.submenu_made',{name}))});
+$('#msave').addEventListener('click',async()=>{try{const body={v:1,pages:menuL.pages.filter(p=>!p.fixed).map(p=>{const o={id:p.id,rows:p.rows.map(r=>r.id)};if(p.custom||p.title!==p.defaultTitle)o.title=p.title;return o})};
+ menuL=await api('/api/menu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});menuMark(false);renderMenu();say(T('web.menu_saved'))}catch(e){say(e.message)}});
+$('#mundo').addEventListener('click',()=>loadMenu().catch(e=>say(e.message)));
+$('#mreset').addEventListener('click',async()=>{if(!confirm(T('web.reset_menu_q')))return;try{menuL=await api('/api/menu/reset',{method:'POST'});menuMark(false);renderMenu();say(T('web.menu_reset_done'))}catch(e){say(e.message)}});
+</script></body></html>

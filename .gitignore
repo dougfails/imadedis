@@ -1,0 +1,18 @@
+.gradle/
+build/
+/app/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+*.keystore
+*.jks
+# Reference zips are third-party, large, and not ours to redistribute.
+/reference/
+desktop/build/
+desktop/vendor-dl/
+desktop/appimage/runtime-x86_64
+desktop/ffmpeg/work/
+desktop/ffmpeg/out/
+__pycache__/
+/IMadeDis-x86_64.AppImage

@@ -1,0 +1,1 @@
+PDFium MAJOR=160 MINOR=0 BUILD=8193 PATCH=0  from https://github.com/bblanchon/pdfium-binaries (pdfium-linux-arm64.tgz), downloaded 2026-12-09

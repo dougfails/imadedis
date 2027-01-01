@@ -1,0 +1,3 @@
+headers = ft2build.h freetype/freetype.h freetype/ftbitmap.h
+headerFilter = ft2build.h freetype/** freetype/config/**
+# linking is per target in build.gradle.kts (BaseOS: native/freetype/lib; desktop: the system's libfreetype.so.6)

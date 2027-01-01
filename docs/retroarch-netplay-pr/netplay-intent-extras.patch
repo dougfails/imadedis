@@ -1,0 +1,143 @@
+diff --git a/frontend/drivers/platform_unix.c b/frontend/drivers/platform_unix.c
+index 5dddf58..f342ff7 100644
+--- a/frontend/drivers/platform_unix.c
++++ b/frontend/drivers/platform_unix.c
+@@ -3311,6 +3311,62 @@ static void frontend_unix_get_env(int *argc,
+       }
+    }
+ 
++#ifdef HAVE_NETWORKING
++   /* Netplay: start as a host ("NETPLAY_HOST" = "1"), or connect to a host
++    * ("NETPLAY_CONNECT" = its address), optionally on another port
++    * ("NETPLAY_PORT"). The same as --host, --connect and --port. */
++   CALL_OBJ_METHOD_PARAM(env, jstr, obj, android_app->getStringExtra,
++         (*env)->NewStringUTF(env, "NETPLAY_HOST"));
++
++   if (android_app->getStringExtra && jstr)
++   {
++      const char *argv = (*env)->GetStringUTFChars(env, jstr, 0);
++
++      if (args && argv && *argv && !string_is_equal(argv, "0")
++            && !string_is_equal(argv, "false"))
++      {
++         args->flags |= RARCH_MAIN_WRAP_FLAG_NETPLAY_HOST;
++         __android_log_print(ANDROID_LOG_INFO,
++            "RetroArch", "[ENV] Netplay: host.\n");
++      }
++      (*env)->ReleaseStringUTFChars(env, jstr, argv);
++   }
++
++   CALL_OBJ_METHOD_PARAM(env, jstr, obj, android_app->getStringExtra,
++         (*env)->NewStringUTF(env, "NETPLAY_CONNECT"));
++
++   if (android_app->getStringExtra && jstr)
++   {
++      static char netplay_host[256];
++      const char *argv = (*env)->GetStringUTFChars(env, jstr, 0);
++
++      *netplay_host = '\0';
++      if (argv && *argv)
++         strlcpy(netplay_host, argv, sizeof(netplay_host));
++      (*env)->ReleaseStringUTFChars(env, jstr, argv);
++
++      if (args && *netplay_host)
++      {
++         args->netplay_connect = netplay_host;
++         __android_log_print(ANDROID_LOG_INFO,
++            "RetroArch", "[ENV] Netplay: connect to \"%s\".\n", netplay_host);
++      }
++   }
++
++   CALL_OBJ_METHOD_PARAM(env, jstr, obj, android_app->getStringExtra,
++         (*env)->NewStringUTF(env, "NETPLAY_PORT"));
++
++   if (android_app->getStringExtra && jstr)
++   {
++      const char *argv = (*env)->GetStringUTFChars(env, jstr, 0);
++      unsigned long port = (argv && *argv) ? strtoul(argv, NULL, 10) : 0;
++      (*env)->ReleaseStringUTFChars(env, jstr, argv);
++
++      if (args && port > 0 && port < 65536)
++         args->netplay_port = (unsigned)port;
++   }
++#endif
++
+    /* Internal Storage */
+    CALL_OBJ_METHOD_PARAM(env, jstr, obj, android_app->getStringExtra,
+          (*env)->NewStringUTF(env, "SDCARD"));
+diff --git a/retroarch_types.h b/retroarch_types.h
+index d0ee0b8..468d4bb 100644
+--- a/retroarch_types.h
++++ b/retroarch_types.h
+@@ -145,7 +145,9 @@ enum rarch_main_wrap_flags
+ {
+    RARCH_MAIN_WRAP_FLAG_VERBOSE    = (1 << 0),
+    RARCH_MAIN_WRAP_FLAG_NO_CONTENT = (1 << 1),
+-   RARCH_MAIN_WRAP_FLAG_TOUCHED    = (1 << 2)
++   RARCH_MAIN_WRAP_FLAG_TOUCHED    = (1 << 2),
++   /* Start as a netplay host (--host) */
++   RARCH_MAIN_WRAP_FLAG_NETPLAY_HOST = (1 << 3)
+ };
+ 
+ enum content_state_flags
+@@ -248,6 +250,10 @@ struct rarch_main_wrap
+    const char *state_path;
+    const char *config_path;
+    const char *libretro_path;
++   /* Netplay host to connect to (--connect), or NULL */
++   const char *netplay_connect;
++   /* Netplay port (--port), or 0 for the configured one */
++   unsigned netplay_port;
+    int argc;
+    uint8_t flags;
+ };
+diff --git a/tasks/task_content.c b/tasks/task_content.c
+index 16732d7..ba8dc05 100644
+--- a/tasks/task_content.c
++++ b/tasks/task_content.c
+@@ -2160,6 +2160,27 @@ static void content_load_init_wrap(
+ 
+    if (args->flags & RARCH_MAIN_WRAP_FLAG_VERBOSE)
+       argv[(*argc)++] = strldup("-v", sizeof("-v"));
++
++#ifdef HAVE_NETWORKING
++   /* Netplay requested by the frontend that launched us (Android intent
++    * extras), passed on exactly as the --host / --connect / --port
++    * command line options. */
++   if (args->flags & RARCH_MAIN_WRAP_FLAG_NETPLAY_HOST)
++      argv[(*argc)++] = strldup("--host", sizeof("--host"));
++   else if (args->netplay_connect && *args->netplay_connect)
++   {
++      argv[(*argc)++] = strldup("--connect", sizeof("--connect"));
++      argv[(*argc)++] = strdup(args->netplay_connect);
++   }
++
++   if (args->netplay_port)
++   {
++      char port[16];
++      snprintf(port, sizeof(port), "%u", args->netplay_port);
++      argv[(*argc)++] = strldup("--port", sizeof("--port"));
++      argv[(*argc)++] = strdup(port);
++   }
++#endif
+ }
+ 
+ /* ---- the content load: a job the frame loop advances in stages ---- */
+@@ -2721,6 +2742,8 @@ static void content_load_job_fall_back(struct content_load_job *job)
+    wrap_args->state_path    = NULL;
+    wrap_args->config_path   = NULL;
+    wrap_args->libretro_path = NULL;
++   wrap_args->netplay_connect = NULL;
++   wrap_args->netplay_port  = 0;
+    wrap_args->flags         = 0;
+    wrap_args->argc          = 0;
+ 
+@@ -3867,6 +3890,8 @@ static bool content_load(content_ctx_info_t *info,
+    wrap_args->state_path     = NULL;
+    wrap_args->config_path    = NULL;
+    wrap_args->libretro_path  = NULL;
++   wrap_args->netplay_connect = NULL;
++   wrap_args->netplay_port   = 0;
+    wrap_args->flags          = 0;
+    wrap_args->argc           = 0;
+ 

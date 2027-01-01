@@ -1,0 +1,3 @@
+insert.pcm, eject.pcm, wrap_tear.pcm: IMadeDis's own, synthesised by tools/art/imadedis/make_sounds.py
+(GPL-3.0-or-later). 48 kHz mono signed 16-bit little-endian PCM. Debug builds also carry the original
+Slot/Fragile clips under assets/legacy/sfx/ (not in release builds; see docs/ASSETS.md).

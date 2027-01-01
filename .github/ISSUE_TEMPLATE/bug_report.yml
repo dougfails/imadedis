@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in IMadeDis doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this!
+
+        The most useful thing you can add is a **bug report file**: in IMadeDis open the **Start Menu > About > Make a bug report**. On Android it opens the share sheet and keeps a copy in `IMadeDis/bug-reports`. On the RG SP and on Linux it is saved in `IMadeDis/bug-reports`. IMadeDis Web can download one from its **Advanced** tab too.
+
+        The file is plain text. It has the version, the device, your settings and IMadeDis's recent log. Home folders, network addresses and e-mail addresses are taken out, but please read it before you attach it.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - Android
+        - Anbernic RG SP (BaseOS)
+        - Steam Deck
+        - Linux desktop
+        - IMadeDis Web (in a browser)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: IMadeDis version
+      description: Start Menu > About shows it.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: "e.g. Retroid Pocket 5, Steam Deck OLED, Fedora on a desktop PC"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: The steps, as exactly as you can. Say if it happens every time or only sometimes.
+      placeholder: |
+        1. Open the Game Boy shelf
+        2. Press X on a game
+        3. ...
+  - type: textarea
+    id: report
+    attributes:
+      label: Bug report file, screenshots
+      description: Drag the bug report file (and any screenshots or videos) here.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send it
+      options:
+        - label: I read the bug report file and I'm fine with what's in it.
+        - label: I searched the existing issues for this problem.

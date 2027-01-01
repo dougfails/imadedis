@@ -1,0 +1,5 @@
+es_systems.xml and es_find_rules.xml are ES-DE's Linux system and emulator tables, copied
+unchanged from https://gitlab.com/es-de/emulationstation-de (resources/systems/linux, master
+branch, fetched 2026-12-09). ES-DE is MIT licensed, Copyright (c) Leon Styhre and contributors.
+The desktop build of IMadeDis uses them for its systems and to find and start emulators; the
+files in ~/ES-DE/custom_systems/ take priority.

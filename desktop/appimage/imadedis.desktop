@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=IMadeDis
+Comment=Game launcher with carts on a shelf
+Exec=imadedis
+Icon=imadedis
+Categories=Game;Emulator;
+Terminal=false

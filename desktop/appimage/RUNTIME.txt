@@ -1,0 +1,7 @@
+The AppImage type-2 runtime (MIT, AppImage/type2-runtime) is the small static program at the front of
+every AppImage: it mounts the squashfs behind it and runs AppRun. Pinned release, checked by hash:
+
+  url:    https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+  sha256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+
+Fetch:  curl -fL -o desktop/appimage/runtime-x86_64 <url> && echo "<sha256>  desktop/appimage/runtime-x86_64" | sha256sum -c

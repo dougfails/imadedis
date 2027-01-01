@@ -1,0 +1,4 @@
+# FFmpeg 8.1.4 (LGPL, slim build: desktop/ffmpeg/build-ffmpeg.sh) for the desktop screensaver.
+headers = libavformat/avformat.h libavcodec/avcodec.h libswscale/swscale.h libswresample/swresample.h libavutil/channel_layout.h libavutil/imgutils.h libavutil/samplefmt.h
+headerFilter = libavformat/** libavcodec/** libswscale/** libswresample/** libavutil/**
+nonStrictEnums = AVMediaType AVPixelFormat AVSampleFormat AVCodecID
