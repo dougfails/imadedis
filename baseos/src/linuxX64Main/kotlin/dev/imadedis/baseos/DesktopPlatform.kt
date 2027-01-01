@@ -93,6 +93,32 @@ actual object Platform {
     actual fun openInput(): InputSource = SdlInput
     actual fun failed() { exit(1) }
     actual fun exitApp() { desktopExit(0) }
+    actual val updateSuffix = "-x86_64.AppImage"
+    /** Beside the running AppImage (so the new one can be renamed over it), when that folder can be written. */
+    actual fun updateDir(): File? {
+        val img = env("APPIMAGE")?.takeIf { it.isNotEmpty() } ?: return null
+        val dir = File(img).parentFile ?: return null
+        return dir.takeIf { access(it.path, W_OK) == 0 }
+    }
+    /** The new AppImage takes the running one's name (Steam shortcuts and menu entries keep working). */
+    actual fun installUpdate(file: File): String? {
+        val img = env("APPIMAGE") ?: return "not an AppImage"
+        chmod(file.path, "755".toInt(8).convert())
+        if (!file.renameTo(File(img))) { file.delete(); return "can't replace $img" }
+        Log.i("update: ${file.name} -> $img")
+        return null
+    }
+    actual fun restartUpdated() {
+        val img = env("APPIMAGE") ?: return restart()
+        try { Sdl.quit() } catch (_: Throwable) {}
+        memScoped {
+            val argv = allocArray<CPointerVar<ByteVar>>(2)
+            argv[0] = img.cstr.ptr; argv[1] = null
+            execv(img, argv)
+        }
+        exit(0)
+    }
+
     /** Runs this program again in place (same process, so Steam still sees the game running). */
     actual fun restart() {
         try { Sdl.quit() } catch (_: Throwable) {}

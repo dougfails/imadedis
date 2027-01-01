@@ -3,7 +3,7 @@
 # Usage: baseos/package.sh   -> baseos/build/IMadeDis-<version>-RG-SP-BaseOS.zip
 set -eu
 cd "$(dirname "$0")/.."
-VERSION=$(sed -n 's/^private const val VERSION = "\(.*\)"/\1/p' baseos/src/linuxMain/kotlin/dev/imadedis/baseos/Main.kt)
+VERSION=$(sed -n 's/^imadedis.version=//p' gradle.properties)
 [ -f baseos/retroarch/out/retroarch ] || { echo "RetroArch not built (baseos/retroarch/build-retroarch.sh): a release needs it"; exit 1; }
 OUT=baseos/build/release-card
 IMADEDIS_RELEASE=1 baseos/make-card.sh "$OUT"

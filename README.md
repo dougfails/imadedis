@@ -45,6 +45,22 @@ not an emulator itself.
   menu layout). Directly over the local network once two devices are paired, or through a folder
   that a sync app (Syncthing, a cloud drive) carries between them.
 
+## Updates
+
+IMadeDis can check GitHub for a new version once a day (it asks on first start; Start Menu >
+About IMadeDis changes it) or when you choose **Check for updates**. Choose **Stable** for
+finished releases only, or **Pre-release / Experimental** for test versions too.
+
+- **Android:** the new APK goes to Android's installer, which asks you to confirm. It only
+  installs over your copy when it's signed with the same key.
+- **AppImage:** the new AppImage replaces the running one under the same file name, then starts.
+  A copy that isn't run as an AppImage (a folder build) shows where to download instead.
+- **RG SP:** the new System folder is unpacked onto the card, then IMadeDis starts again.
+
+Each release carries `SHA256SUMS.txt` and its Ed25519 signature `SHA256SUMS.txt.sig`; the
+AppImage and RG SP builds install a download only when its checksum is in a list signed with the
+update key built into them (`imadedis.updateKey` in `gradle.properties`).
+
 ## Building
 You need JDK 21 and the Android SDK (`sdk.dir` in `local.properties`, or `ANDROID_HOME`).
 

@@ -49,6 +49,15 @@ expect object Platform {
     fun restart()
     /** For a bug report: the platform line, the device line, then anything else worth a line. */
     fun reportFacts(): List<Pair<String, String>>
+
+    /** The updater: the end of this build's file name in a release ("-RG-SP-BaseOS.zip", "-x86_64.AppImage"). */
+    val updateSuffix: String
+    /** Where to download an update (beside what it replaces), or null when this copy can't update itself (desktop not run as an AppImage). */
+    fun updateDir(): File?
+    /** Puts a checked download in place; an error text, or null when done (then [restartUpdated]). */
+    fun installUpdate(file: File): String?
+    /** Starts the new version. */
+    fun restartUpdated()
 }
 
 /** Runs before IMadeDis exits on its own (desktop: Exit, the window closed) - the last sync. */

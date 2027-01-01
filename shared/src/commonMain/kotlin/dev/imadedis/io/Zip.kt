@@ -23,6 +23,72 @@ object Zip {
         }
     }
 
+    class Entry(val name: String, val method: Int, val crc: Int, val compSize: Long, val size: Long, val localAt: Long, val mode: Int)
+
+    /** The zip's entries from its central directory (no zip64, no encryption: what `zip -r` makes). */
+    fun entries(zip: File): List<Entry> {
+        val len = zip.length()
+        val tailLen = minOf(len, 65_557L).toInt()
+        val tail = zip.readRange(len - tailLen, tailLen) ?: throw IOException("can't read the zip")
+        var e = tail.size - 22
+        while (e >= 0 && u32(tail, e) != 0x06054b50L) e--
+        if (e < 0) throw IOException("not a zip file")
+        val count = u16(tail, e + 10); val cdSize = u32(tail, e + 12); val cdAt = u32(tail, e + 16)
+        val cd = zip.readRange(cdAt, cdSize.toInt()) ?: throw IOException("can't read the zip's directory")
+        val out = ArrayList<Entry>(count)
+        var p = 0
+        repeat(count) {
+            if (u32(cd, p) != 0x02014b50L) throw IOException("damaged zip directory")
+            val flags = u16(cd, p + 8)
+            if (flags and 1 != 0) throw IOException("encrypted zip")
+            val nameLen = u16(cd, p + 28); val extraLen = u16(cd, p + 30); val commentLen = u16(cd, p + 32)
+            val attrs = u32(cd, p + 38)
+            val name = cd.decodeToString(p + 46, p + 46 + nameLen)
+            out += Entry(name, u16(cd, p + 10), u32(cd, p + 16).toInt(), u32(cd, p + 20), u32(cd, p + 24), u32(cd, p + 42),
+                ((attrs ushr 16) and 0xffff).toInt() and 0x1ff)
+            p += 46 + nameLen + extraLen + commentLen
+        }
+        return out
+    }
+
+    /** One entry's bytes, checked against its CRC-32. */
+    fun read(zip: File, e: Entry): ByteArray {
+        val head = zip.readRange(e.localAt, 30) ?: throw IOException("can't read ${e.name}")
+        if (u32(head, 0) != 0x04034b50L) throw IOException("damaged zip entry ${e.name}")
+        val dataAt = e.localAt + 30 + u16(head, 26) + u16(head, 28)
+        val raw = zip.readRange(dataAt, e.compSize.toInt()) ?: throw IOException("can't read ${e.name}")
+        val data = when (e.method) {
+            0 -> raw
+            8 -> dev.imadedis.image.rawInflate(raw, e.size.toInt()) ?: throw IOException("can't unpack ${e.name}")
+            else -> throw IOException("unsupported zip method ${e.method} in ${e.name}")
+        }
+        if (Crc32.update(0, data) != e.crc) throw IOException("${e.name} is damaged (CRC)")
+        return data
+    }
+
+    /**
+     * Unpacks the entries under `prefix` into `dest` (names keep their path below dest). Every entry
+     * is read and checked first; then each file is written beside its target and renamed over it, so a
+     * running program's file is replaced rather than overwritten. Names with ".." or a leading "/" are
+     * refused. Returns the number of files written.
+     */
+    fun extract(zip: File, dest: File, prefix: String = "", setMode: (File, Int) -> Unit = { _, _ -> }): Int {
+        val all = entries(zip).filter { it.name.startsWith(prefix) && !it.name.endsWith("/") }
+        for (e in all) if (e.name.startsWith("/") || e.name.split('/').any { it == ".." }) throw IOException("unsafe name in zip: ${e.name}")
+        for (e in all) read(zip, e) // check everything before changing anything
+        var n = 0
+        for (e in all) {
+            val target = File(dest, e.name)
+            target.parentFile?.mkdirs()
+            val tmp = File(target.parentFile!!, ".${target.name}.new")
+            tmp.writeBytes(read(zip, e))
+            if (e.mode != 0) setMode(tmp, e.mode)
+            if (!tmp.renameTo(target)) { tmp.delete(); throw IOException("can't replace ${target.path}") }
+            n++
+        }
+        return n
+    }
+
     private fun u16(b: ByteArray, o: Int) = (b[o].toInt() and 0xff) or ((b[o + 1].toInt() and 0xff) shl 8)
     private fun u32(b: ByteArray, o: Int) = (u16(b, o).toLong()) or (u16(b, o + 2).toLong() shl 16)
 }

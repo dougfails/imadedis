@@ -16,6 +16,8 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import dev.imadedis.Log
+import dev.imadedis.launcher.AppUpdates
+import dev.imadedis.launcher.Updates
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import dev.imadedis.launcher.AppState
@@ -270,6 +272,7 @@ class LauncherActivity : Activity(), ShelfView.Listener, Screensaver.Listener, G
                     else -> showSystems()
                 }
                 pendingEject = false
+                afterLoadUpdates()
             }
         }
     }
@@ -370,6 +373,92 @@ class LauncherActivity : Activity(), ShelfView.Listener, Screensaver.Listener, G
     }
 
     private fun browseDone() { browseFor = "games"; val b = browseBack; browseBack = null; b?.invoke() ?: run { shelf.menu = null } }
+
+    // ------------------------------------------------------------------ Updates
+    /** About > Check for updates' note: the outcome of the last check (null before one). */
+    private var updateStatus: String? = null
+    @Volatile private var updateFound: Updates.Found? = null
+    private var updateBusy = false
+    /** Where B / Later on the offer goes (the About page when it came from there). */
+    private var updateBack: (() -> Unit)? = null
+    private var updatesAskedThisRun = false
+
+    /** After a library load: ask the one-time question, or run the daily check when it is due. */
+    private fun afterLoadUpdates() {
+        AppUpdates.lastFailure?.let { AppUpdates.lastFailure = null; shelf.toast(tr("ui.updates_download_failed", "reason" to it), 5000) }
+        if (shelf.menu != null || launching) return
+        io.execute {
+            val st = try { state.data.settings() } catch (_: Exception) { return@execute }
+            main.post {
+                if (shelf.menu != null || launching) return@post
+                if (Updates.notAsked(st)) {
+                    if (updatesAskedThisRun) return@post // once a run (B leaves it unanswered until the next start)
+                    updatesAskedThisRun = true
+                    shelf.menu = ShelfView.Menu(tr("ui.updates_ask_title"), listOf(
+                        ShelfView.MenuItem(tr("ui.updates_ask_yes"), null, false, id = "yes"),
+                        ShelfView.MenuItem(tr("ui.updates_ask_no"), null, false, id = "no"),
+                    ), tr("ui.updates_auto_note") + "\n" + tr("ui.updates_ask_later"), 0, tag = "updateAsk", back = { shelf.menu = null })
+                } else if (Updates.due(st)) checkUpdates(manual = false)
+            }
+        }
+    }
+
+    private fun checkUpdates(manual: Boolean) {
+        if (updateBusy) return
+        updateBusy = true
+        if (manual) { updateStatus = tr("ui.updates_checking"); refreshPage() }
+        io.execute {
+            val r = AppUpdates.check(state.data)
+            val skip = try { state.data.settings().optString(Updates.KEY_SKIP, "") } catch (_: Exception) { "" }
+            main.post {
+                updateBusy = false
+                val f = r.found
+                updateFound = f
+                updateStatus = when {
+                    r.error != null -> tr("ui.updates_failed", "reason" to r.error)
+                    f != null -> tr("ui.updates_available", "version" to f.release.version)
+                    else -> tr("ui.updates_none", "version" to dev.imadedis.BuildConfig.VERSION_NAME)
+                }
+                Log.i(TAG, "update check: ${r.error ?: f?.release?.version ?: "none"}")
+                if (manual) {
+                    if (f != null) { saveSel(); offerUpdate(f, back = ::showTop) } else if (shelf.menu?.tag?.startsWith("page:") == true) refreshPage()
+                } else if (f != null && f.release.version != skip && shelf.menu == null && !launching) offerUpdate(f, back = { shelf.menu = null })
+            }
+        }
+    }
+
+    private fun offerUpdate(f: Updates.Found, back: () -> Unit) {
+        updateBack = back
+        val kind = if (f.release.prerelease) tr("ui.updates_experimental") else tr("ui.updates_stable")
+        val notes = Updates.shortNotes(f.release.notes)
+        shelf.menu = ShelfView.Menu(tr("ui.updates_available", "version" to f.release.version), listOf(
+            ShelfView.MenuItem(tr("ui.updates_install"), "${f.asset.size / 1_048_576 + 1} MB", false, id = "install"),
+            ShelfView.MenuItem(tr("ui.updates_release_page"), null, false, id = "page"),
+            ShelfView.MenuItem(tr("ui.updates_later"), null, false, id = "later"),
+            ShelfView.MenuItem(tr("ui.updates_skip"), null, false, id = "skip"),
+        ), listOf("$kind · ${tr("ui.updates_you_have", "version" to dev.imadedis.BuildConfig.VERSION_NAME)}", notes).filter { it.isNotBlank() }.joinToString("\n"),
+            0, tag = "updateOffer", back = back)
+    }
+
+    private fun installUpdate(f: Updates.Found) {
+        if (!AppUpdates.canInstall(this)) {
+            shelf.toast(tr("ui.updates_allow_install"), 5000)
+            startActivity(AppUpdates.allowIntent(this)); return
+        }
+        updateBack?.invoke() ?: run { shelf.menu = null }
+        shelf.toast(tr("ui.updates_downloading", "version" to f.release.version), 60_000)
+        io.execute {
+            val d = AppUpdates.download(this, f)
+            val apk = d.file?.toJava()
+            val err = d.error ?: if (apk != null && !AppUpdates.sameSigner(this, apk)) { apk.delete(); tr("ui.updates_wrong_signer") } else null
+            main.post {
+                if (err != null || apk == null) { Log.i(TAG, "update ${f.release.version} not installed: $err"); shelf.toast(tr("ui.updates_download_failed", "reason" to (err ?: "?")), 6000); return@post }
+                shelf.toast(tr("ui.updates_installing"), 4000)
+                io.execute { try { AppUpdates.install(this, apk) } catch (e: Exception) {
+                    Log.w(TAG, "install", e); main.post { shelf.toast(tr("ui.updates_download_failed", "reason" to (e.message ?: e.javaClass.simpleName)), 6000) } } }
+            }
+        }
+    }
 
     // ------------------------------------------------------------------ Sync
     @Volatile private var autoSyncAt = -1_000_000L // none yet (uptimeMillis counts from the power-on: 0 would skip the first sync after a boot)
@@ -1049,6 +1138,12 @@ class LauncherActivity : Activity(), ShelfView.Listener, Screensaver.Listener, G
             "home" -> one(ShelfView.MenuItem(tr("ui.home_app"), tr("ui.choose_imadedis_or_another"), false, id = id))
             "version" -> one(ShelfView.MenuItem(tr("ui.about"), tr("ui.version", "version" to dev.imadedis.BuildConfig.VERSION_NAME), false, enabled = false, id = id))
             "bugReport" -> one(ShelfView.MenuItem(tr("ui.make_bug_report"), null, false, id = id))
+            "updateCheck" -> one(ShelfView.MenuItem(tr("ui.updates_check"), updateStatus, false, id = id))
+            "updateAuto" -> one(ShelfView.MenuItem(tr("ui.updates_auto"), tr("ui.updates_auto_note"), false,
+                values = listOf(tr("ui.off"), tr("ui.updates_daily")), valueIndex = if (s.optString(Updates.KEY_CHECK, "") == Updates.AUTO) 1 else 0, id = id))
+            "updateChannel" -> one(ShelfView.MenuItem(tr("ui.updates_channel"), tr("ui.updates_channel_note"), false,
+                values = listOf(tr("ui.updates_stable"), tr("ui.updates_experimental")),
+                valueIndex = if (Updates.channel(s, dev.imadedis.BuildConfig.VERSION_NAME) == Updates.EXPERIMENTAL) 1 else 0, id = id))
             else -> emptyList()
         }
     }
@@ -1072,6 +1167,8 @@ class LauncherActivity : Activity(), ShelfView.Listener, Screensaver.Listener, G
             "esdeWrite" -> save({ it.put("writeEsdeGamelists", v == 1) })
             "esdeArt" -> save({ it.put("shareArtWithEsde", v == 1) })
             "wrap" -> { shelf.wrap = v == 1; save({ it.put("wrapShelves", v == 1) }) }
+            "updateAuto" -> save({ it.put(Updates.KEY_CHECK, if (v == 1) Updates.AUTO else Updates.MANUAL) })
+            "updateChannel" -> save({ it.put(Updates.KEY_CHANNEL, if (v == 1) Updates.EXPERIMENTAL else Updates.STABLE) })
             "language" -> {
                 val code = if (v == 0) "" else dev.imadedis.i18n.Tr.LANGUAGES.keys.toList()[v - 1]
                 io.execute {
@@ -1161,6 +1258,7 @@ class LauncherActivity : Activity(), ShelfView.Listener, Screensaver.Listener, G
             "syncFolder" -> { saveSel(); browseFor = "sync"; browseBack = ::showTop; browseMenu(state.sync.folder()?.takeIf { it.isDirectory }) }
             "syncNow" -> { saveSel(); syncNow(manual = true) }
             "bugReport" -> { saveSel(); makeBugReport() }
+            "updateCheck" -> { saveSel(); checkUpdates(manual = true) }
             "saverNow" -> { shelf.menu = null; startScreensaver(quiet = false) }
             "sounds", "shelfWrap", "shelfDust", "shelfWear" -> {
                 val on = !item.checked
@@ -1484,6 +1582,20 @@ class LauncherActivity : Activity(), ShelfView.Listener, Screensaver.Listener, G
     override fun onMenuPick(menu: ShelfView.Menu, index: Int) {
         val item = menu.items.getOrNull(index) ?: return
         when (menu.tag) {
+            "updateAsk" -> {
+                val auto = item.id == "yes"
+                shelf.menu = null
+                io.execute { state.data.updateSettings { it.put(Updates.KEY_CHECK, if (auto) Updates.AUTO else Updates.MANUAL) }; if (auto) main.post { checkUpdates(manual = false) } }
+            }
+            "updateOffer" -> {
+                val f = updateFound ?: run { shelf.menu = null; return }
+                when (item.id) {
+                    "install" -> installUpdate(f)
+                    "page" -> { updateBack?.invoke() ?: run { shelf.menu = null }; startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(f.release.page))) }
+                    "skip" -> { io.execute { state.data.updateSettings { it.put(Updates.KEY_SKIP, f.release.version) } }; updateBack?.invoke() ?: run { shelf.menu = null } }
+                    else -> updateBack?.invoke() ?: run { shelf.menu = null }
+                }
+            }
             "game" -> {
                 val g = menuGame ?: return
                 if (item.id == "info") { shelf.menu = null; showInfo(g); return }

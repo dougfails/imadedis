@@ -45,8 +45,9 @@ android {
         // Retroid Pocket 6 Android version not yet confirmed with getprop; 31 = Android 12.
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = providers.gradleProperty("imadedis.versionCode").get().toInt()
+        versionName = providers.gradleProperty("imadedis.version").get()
+        buildConfigField("String", "UPDATE_KEY", "\"${providers.gradleProperty("imadedis.updateKey").getOrElse("")}\"")
         buildConfigField("String", "SS_DEVID_X", "\"${obscure("devid", rawProp("screenscraper.devid"))}\"")
         buildConfigField("String", "SS_DEVPASSWORD_X", "\"${obscure("devpassword", rawProp("screenscraper.devpassword"))}\"")
         buildConfigField("String", "SS_SOFTNAME", "\"${localProp("screenscraper.softname").ifEmpty { "IMadeDis" }}\"")

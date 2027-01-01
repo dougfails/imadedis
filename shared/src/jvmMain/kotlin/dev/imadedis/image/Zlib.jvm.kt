@@ -20,3 +20,13 @@ actual fun zlibDeflate(data: ByteArray): ByteArray? = try {
     while (!d.finished()) { val n = d.deflate(buf); out.write(buf, 0, n) }
     d.end(); out.toByteArray()
 } catch (_: Exception) { null }
+
+actual fun rawInflate(data: ByteArray, size: Int): ByteArray? = try {
+    val inf = java.util.zip.Inflater(true)
+    inf.setInput(data)
+    val out = ByteArray(size)
+    var n = 0
+    while (n < size && !inf.finished()) { val k = inf.inflate(out, n, size - n); if (k == 0 && (inf.needsInput() || inf.needsDictionary())) break; n += k }
+    inf.end()
+    if (n == size) out else null
+} catch (_: Exception) { null }

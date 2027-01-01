@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- the in-app updater hands new versions to Android's installer (the user confirms each one) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- screen brightness (Start + up/down, Display > Brightness); granted by the user on Android's own screen -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
@@ -70,5 +72,8 @@
             android:authorities="dev.imadedis.reports"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <receiver
+            android:name=".launcher.AppUpdates$StatusReceiver"
+            android:exported="false" />
     </application>
 </manifest>

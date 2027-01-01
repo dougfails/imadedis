@@ -57,6 +57,17 @@ actual object Platform {
         osPrettyName()?.let { "Userland" to it },
         "Free memory" to ((readSmall("/proc/meminfo")?.lineSequence()?.firstOrNull { it.startsWith("MemAvailable:") }?.substringAfter(':')?.trim()) ?: "-"),
     )
+
+    actual val updateSuffix = "-RG-SP-BaseOS.zip"
+    actual fun updateDir(): File? = File(card, "IMadeDis/updates")
+    /** The release zip's System/ folder over the card's (each file written beside its old self and renamed over it). */
+    actual fun installUpdate(file: File): String? = try {
+        val n = dev.imadedis.io.Zip.extract(file, card, "System/") { f, mode -> platform.posix.chmod(f.path, mode.convert()) }
+        Log.i("update: $n files from ${file.name}")
+        file.delete()
+        null
+    } catch (e: Exception) { Log.i("update failed: ${e.message}"); e.message ?: "?" }
+    actual fun restartUpdated() { exit(0) }
 }
 
 /**

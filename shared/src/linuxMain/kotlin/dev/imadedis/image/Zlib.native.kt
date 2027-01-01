@@ -40,3 +40,39 @@ actual fun zlibDeflate(data: ByteArray): ByteArray? {
         if (rc == 0) out.copyOf(len.value.toInt()) else null
     }
 }
+
+// inflateInit2_ / inflate / inflateEnd for raw deflate (zip entries). z_stream on 64-bit Linux:
+// next_in 0, avail_in 8, total_in 16, next_out 24, avail_out 32, total_out 40, msg 48, state 56,
+// zalloc 64, zfree 72, opaque 80, data_type 88, adler 96, reserved 104; 112 bytes.
+private const val Z_STREAM_SIZE = 112
+private class ZInflate(val init2: CPointer<CFunction<(COpaquePointer?, Int, CPointer<ByteVar>?, Int) -> Int>>,
+                       val inflate: CPointer<CFunction<(COpaquePointer?, Int) -> Int>>,
+                       val end: CPointer<CFunction<(COpaquePointer?) -> Int>>,
+                       val version: CPointer<CFunction<() -> CPointer<ByteVar>?>>)
+private val zInflate: ZInflate? by lazy {
+    val h = dlopen("libz.so.1", RTLD_NOW) ?: return@lazy null
+    ZInflate(dlsym(h, "inflateInit2_")?.reinterpret() ?: return@lazy null, dlsym(h, "inflate")?.reinterpret() ?: return@lazy null,
+        dlsym(h, "inflateEnd")?.reinterpret() ?: return@lazy null, dlsym(h, "zlibVersion")?.reinterpret() ?: return@lazy null)
+}
+
+actual fun rawInflate(data: ByteArray, size: Int): ByteArray? {
+    val z = zInflate ?: return try { dev.imadedis.io.Inflater(data).inflate(size).takeIf { it.size == size } } catch (_: Exception) { null }
+    val out = ByteArray(size)
+    if (size == 0) return out
+    return memScoped {
+        val strm = allocArray<ByteVar>(Z_STREAM_SIZE)
+        memset(strm, 0, Z_STREAM_SIZE.convert())
+        if (z.init2(strm, -15, z.version(), Z_STREAM_SIZE) != 0) return@memScoped null
+        try {
+            data.usePinned { i -> out.usePinned { o ->
+                (strm + 0)!!.reinterpret<CPointerVar<ByteVar>>().pointed.value = i.addressOf(0)
+                (strm + 8)!!.reinterpret<UIntVar>().pointed.value = data.size.toUInt()
+                (strm + 24)!!.reinterpret<CPointerVar<ByteVar>>().pointed.value = o.addressOf(0)
+                (strm + 32)!!.reinterpret<UIntVar>().pointed.value = size.toUInt()
+                val rc = z.inflate(strm, 4 /* Z_FINISH */)
+                val total = (strm + 40)!!.reinterpret<ULongVar>().pointed.value.toLong()
+                if (rc == 1 /* Z_STREAM_END */ && total == size.toLong()) out else null
+            } }
+        } finally { z.end(strm) }
+    }
+}

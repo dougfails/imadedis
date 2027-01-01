@@ -26,6 +26,7 @@ import dev.imadedis.image.QrCode
 import dev.imadedis.image.Scale
 import dev.imadedis.io.File
 import dev.imadedis.launcher.BugReport
+import dev.imadedis.launcher.Updates
 import dev.imadedis.launcher.IMadeDisData
 import dev.imadedis.launcher.ShelfStore
 import dev.imadedis.launcher.CartColourStore
@@ -73,7 +74,7 @@ fun runApp() {
 private val W get() = Platform.layoutW
 private val H get() = Platform.layoutH
 private val ASSETS get() = Platform.assets
-private const val VERSION = "0.1.0"
+private const val VERSION = BuildConfig.VERSION
 private const val SEATED_MS = 450.0
 /** The slot strip: the bottom eighth of the screen, as on Android; carts stand at 0.76 of the height above it. */
 private const val SLOT_H = 60
@@ -909,6 +910,89 @@ internal class App(val t0: Double) : WebApp {
         }
     }
 
+    // ------------------------------------------------------------------ updates
+    /** About > Check for updates' note: the outcome of the last check. */
+    @kotlin.concurrent.Volatile var updateStatus: String? = null
+    @kotlin.concurrent.Volatile var updateFound: Updates.Found? = null
+    private var updateBusy = false
+    private var updateFromPage = false
+    private var updatesAsked = false
+
+    private fun updateAsset(r: Updates.Release) = r.assets.firstOrNull { it.name.endsWith(Platform.updateSuffix) }
+    private fun updateHttp() = Https("IMadeDis/$VERSION (${Platform.name})")
+
+    /** After the first frame (and after a game): the one-time question, or the daily check when it's due. */
+    fun afterStartUpdates() {
+        dev.imadedis.io.env("IMADEDIS_UPDATE_URL")?.let { Updates.apiUrl = it } // tests: a stand-in server
+        if (menu != null || keyboard != null) return
+        val st = data.settings()
+        if (Updates.notAsked(st)) {
+            if (updatesAsked) return // once a run (B leaves it unanswered until the next start)
+            updatesAsked = true
+            menu = Menu(tr("ui.updates_ask_title"), listOf(MenuItem(tr("ui.updates_ask_yes"), id = "updAskYes"), MenuItem(tr("ui.updates_ask_no"), id = "updAskNo")),
+                tr("ui.updates_auto_note") + "\n" + tr("ui.updates_ask_later"), tag = "updateAsk", back = { menu = null })
+        } else if (Updates.due(st)) checkUpdates(manual = false)
+    }
+
+    fun checkUpdates(manual: Boolean) {
+        if (updateBusy) return
+        updateBusy = true
+        if (manual) { updateStatus = tr("ui.updates_checking"); refreshPage() }
+        dev.imadedis.io.startThread("update-check") {
+            val r = Updates.check(updateHttp(), data, VERSION, ::updateAsset)
+            post {
+                updateBusy = false
+                val f = r.found
+                updateFound = f
+                updateStatus = when {
+                    r.error != null -> tr("ui.updates_failed", "reason" to r.error)
+                    f != null -> tr("ui.updates_available", "version" to f.release.version)
+                    else -> tr("ui.updates_none", "version" to VERSION)
+                }
+                Log.i("update check: ${r.error ?: f?.release?.version ?: "none"}")
+                if (manual) {
+                    if (f != null) { saveSel(); offerUpdate(f, fromPage = true) } else if (menu?.tag?.startsWith("page:") == true) refreshPage()
+                } else if (f != null && !Updates.skipped(data.settings(), f.release.version) && menu == null && keyboard == null && !gameRunning) offerUpdate(f, fromPage = false)
+            }
+        }
+    }
+
+    private fun updateBack() { if (updateFromPage) showTop() else menu = null }
+
+    private fun offerUpdate(f: Updates.Found, fromPage: Boolean) {
+        updateFromPage = fromPage
+        val kind = if (f.release.prerelease) tr("ui.updates_experimental") else tr("ui.updates_stable")
+        val canHere = Platform.updateDir() != null
+        val items = listOfNotNull(
+            if (canHere) MenuItem(tr("ui.updates_install"), "${f.asset.size / 1_048_576 + 1} MB", id = "updInstall") else null,
+            MenuItem(tr("ui.updates_later"), id = "updLater"),
+            MenuItem(tr("ui.updates_skip"), id = "updSkip"),
+        )
+        val foot = listOfNotNull("$kind · ${tr("ui.updates_you_have", "version" to VERSION)}", Updates.shortNotes(f.release.notes, 4).takeIf { it.isNotBlank() },
+            if (canHere) null else tr("ui.updates_cant_install_here", "url" to Updates.PAGE.removePrefix("https://"))).joinToString("\n")
+        menu = Menu(tr("ui.updates_available", "version" to f.release.version), items, foot, tag = "updateOffer", back = ::updateBack)
+    }
+
+    private fun installUpdate(f: Updates.Found) {
+        val dir = Platform.updateDir() ?: run { toast(tr("ui.updates_cant_install_here", "url" to Updates.PAGE.removePrefix("https://"))); return }
+        menu = null
+        note = tr("ui.updates_downloading", "version" to f.release.version); noteUntil = nowMs() + 600_000; dirty = true
+        dev.imadedis.io.startThread("update-install") {
+            val d = Updates.download(updateHttp(), f, dir, BuildConfig.UPDATE_KEY, requireSignature = true)
+            val file = d.file
+            if (file == null) { Log.i("update ${f.release.version} not installed: ${d.error}"); post { note = tr("ui.updates_download_failed", "reason" to (d.error ?: "?")); noteUntil = nowMs() + 8000; dirty = true }; return@startThread }
+            post { note = tr("ui.updates_installing"); noteUntil = nowMs() + 600_000; dirty = true }
+            val err = Platform.installUpdate(file)
+            post {
+                if (err != null) { Log.i("update ${f.release.version} not installed: $err"); note = tr("ui.updates_download_failed", "reason" to err); noteUntil = nowMs() + 8000; dirty = true; return@post }
+                Log.i("update ${f.release.version} installed: starting it")
+                try { beforeExit() } catch (_: Exception) {}
+                web.stop(); sounds.stop()
+                Platform.restartUpdated()
+            }
+        }
+    }
+
     override fun changed() = post { library.reload(); wallName = null; slotsVersion++; rebuild(); updateWall() }
 
     /** Cart photos can be large; Shelf Life works at about Fragile's 360 px. */
@@ -1455,6 +1539,11 @@ internal class App(val t0: Double) : WebApp {
             "version" -> MenuItem("IMadeDis $VERSION", Platform.name, enabled = false)
             "bugReport" -> MenuItem(tr("ui.make_bug_report"), (bugReportSaved?.let { tr("ui.bug_report_saved", "path" to it) } ?: tr("ui.bug_report_note")) + " " +
                 tr("ui.bug_report_where", "url" to BugReport.ISSUES_SHORT), id = "bugReport", noteBelow = true)
+            "updateCheck" -> MenuItem(tr("ui.updates_check"), updateStatus, id = "updateCheck", noteBelow = (updateStatus?.length ?: 0) > 28)
+            "updateAuto" -> MenuItem(tr("ui.updates_auto"), tr("ui.updates_auto_note"), values = listOf(tr("ui.off"), tr("ui.updates_daily")),
+                index = if (s.optString(Updates.KEY_CHECK, "") == Updates.AUTO) 1 else 0, id = "updateAuto")
+            "updateChannel" -> MenuItem(tr("ui.updates_channel"), tr("ui.updates_channel_note"), values = listOf(tr("ui.updates_stable"), tr("ui.updates_experimental")),
+                index = if (Updates.channel(s, VERSION) == Updates.EXPERIMENTAL) 1 else 0, id = "updateChannel")
             else -> null
         }
     }
@@ -1682,6 +1771,15 @@ internal class App(val t0: Double) : WebApp {
             }
             item.id == "syncNow" -> { toast(tr("sync.syncing")); syncNow(manual = true) }
             item.id == "bugReport" -> makeBugReport()
+            item.id == "updateCheck" -> checkUpdates(manual = true)
+            item.id == "updAskYes" || item.id == "updAskNo" -> {
+                data.updateSettings { it.put(Updates.KEY_CHECK, if (item.id == "updAskYes") Updates.AUTO else Updates.MANUAL) }
+                menu = null
+                if (item.id == "updAskYes") checkUpdates(manual = false)
+            }
+            item.id == "updInstall" -> updateFound?.let { installUpdate(it) }
+            item.id == "updSkip" -> { updateFound?.let { f -> data.updateSettings { it.put(Updates.KEY_SKIP, f.release.version) } }; updateBack() }
+            item.id == "updLater" -> updateBack()
             item.id.startsWith("games:") -> useGamesFolder(item.id.removePrefix("games:"))
             item.id.startsWith("gamesBrowse:") -> menu = browseMenu(File(item.id.removePrefix("gamesBrowse:")))
             item.id == "gamesMake" -> {
@@ -1781,6 +1879,8 @@ internal class App(val t0: Double) : WebApp {
             "ssh" -> { data.updateSettings { it.put("ssh", v == 1) }; device.ssh(v == 1) }
             "lid" -> data.updateSettings { it.put("lidOffMin", LID_MINUTES[v]) }
             "idleOff" -> data.updateSettings { it.put("idleOffMin", IDLE_MINUTES[v]) }
+            "updateAuto" -> data.updateSettings { it.put(Updates.KEY_CHECK, if (v == 1) Updates.AUTO else Updates.MANUAL) }
+            "updateChannel" -> data.updateSettings { it.put(Updates.KEY_CHANNEL, if (v == 1) Updates.EXPERIMENTAL else Updates.STABLE) }
             "web" -> {
                 data.updateSettings { it.put("web", v == 1) }
                 if (v == 1) { if (!web.start()) { note = tr("ui.imadedis_web_could_not_start"); noteUntil = nowMs() + 3000 } } else web.stop()
@@ -2160,6 +2260,7 @@ internal class App(val t0: Double) : WebApp {
 
     /** Back from a game: the shelf it was started from, on that game; the cart comes back out of the slot. */
     fun cameBack(rec: dev.imadedis.json.JSONObject) {
+        post { afterStartUpdates() }
         val gameSys = rec.optString("system")
         val sys = library.shelfOf(gameSys)
         if (systems.any { it.first == sys }) {
@@ -2270,7 +2371,7 @@ internal class App(val t0: Double) : WebApp {
             if (!dirty && !moving) { platform.posix.usleep(if (saver.active) 2_000u else 16_000u); last = nowMs(); continue }
             dirty = false
             frame()
-            if (firstFrame) { Log.i("first frame at ${(nowMs() - t0).toInt()} ms"); firstFrame = false }
+            if (firstFrame) { Log.i("first frame at ${(nowMs() - t0).toInt()} ms"); firstFrame = false; post { afterStartUpdates() } }
             val now = nowMs()
             worst = max(worst, now - last); times += now - last; last = now
             frames++

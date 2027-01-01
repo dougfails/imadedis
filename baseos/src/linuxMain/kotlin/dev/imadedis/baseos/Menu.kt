@@ -61,7 +61,8 @@ class MenuView(private val gfx: Gfx, private val text: TextTex) {
         val titleH = 46f * z
         // a setting row's explanation (its note; the value takes the row's right side) shows below while it is selected;
         // room for the longest one, so the panel keeps its size as the selection moves
-        fun wrapFoot(s: String?) = s?.let { text.wrap(it, 14f, (pw - 40).toInt(), 5) }.orEmpty()
+        // line breaks in the text are kept; five lines at most
+        fun wrapFoot(s: String?) = s?.split('\n')?.flatMap { p -> text.wrap(p, 14f, (pw - 40).toInt(), 5) }?.take(5).orEmpty()
         val footLines = wrapFoot(m.foot ?: m.items.getOrNull(m.sel)?.takeIf { it.footNote }?.note)
         val footRoom = if (m.foot != null) footLines.size else m.items.filter { it.footNote && it.note != null }.maxOfOrNull { wrapFoot(it.note).size } ?: 0
         val footH = if (footRoom > 0) 14f + footRoom * 19f else 10f

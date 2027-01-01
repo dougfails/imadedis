@@ -21,6 +21,10 @@ val genDir = layout.buildDirectory.dir("generated/buildconfig")
 val buildConfig by tasks.registering {
     val props = rootProject.file("local.properties")
     inputs.files(listOf(props).filter { it.exists() })
+    val version = providers.gradleProperty("imadedis.version").get()
+    val updateKey = providers.gradleProperty("imadedis.updateKey").getOrElse("")
+    inputs.property("version", version)
+    inputs.property("updateKey", updateKey)
     outputs.dir(genDir)
     doLast {
         val p = Properties().apply { if (props.exists()) props.inputStream().use { load(it) } }
@@ -30,7 +34,9 @@ val buildConfig by tasks.registering {
         f.writeText("package dev.imadedis.baseos\n\ninternal object BuildConfig {\n" +
             "    const val SS_DEVID_X = \"${obscure("devid", p.getProperty("screenscraper.devid") ?: "")}\"\n" +
             "    const val SS_DEVPASSWORD_X = \"${obscure("devpassword", p.getProperty("screenscraper.devpassword") ?: "")}\"\n" +
-            "    const val SS_SOFTNAME = \"${q("screenscraper.softname", "IMadeDis")}\"\n}\n")
+            "    const val SS_SOFTNAME = \"${q("screenscraper.softname", "IMadeDis")}\"\n" +
+            "    const val VERSION = \"$version\"\n" +
+            "    const val UPDATE_KEY = \"$updateKey\"\n}\n")
     }
 }
 

@@ -119,3 +119,6 @@ expect fun zlibInflate(data: ByteArray, size: Int): ByteArray?
 
 /** zlib-format deflate (fast level): java.util.zip on the JVM, the system's libz on BaseOS. */
 expect fun zlibDeflate(data: ByteArray): ByteArray?
+
+/** Raw deflate data (no zlib header: a zip entry's) inflated to exactly `size` bytes; null if it doesn't decode. */
+expect fun rawInflate(data: ByteArray, size: Int): ByteArray?

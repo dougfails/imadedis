@@ -52,7 +52,7 @@ object MenuTree {
         Page("games", "setup.title", emptyList(), fixed = true),
         Page("esde", "=ES-DE", listOf("esdeWrite", "esdeArt")),
         Page("system", "ui.system", listOf("wifi", "wifiNetworks", "network", "ssh", "lid", "idleOff", "bootlogo", "android", "home", "battery")),
-        Page("about", "ui.about", listOf("version", "bugReport")),
+        Page("about", "ui.about", listOf("version", "updateCheck", "updateAuto", "updateChannel", "bugReport")),
     )
 
     val rows: List<Row> = listOf(
@@ -82,6 +82,7 @@ object MenuTree {
         Row("ssh", "ui.ssh", "B"), Row("lid", "ui.lid_power_off", "B"), Row("idleOff", "ui.idle_power_off", "B"), Row("bootlogo", "ui.boot_logo", "B"),
         Row("android", "ui.android_settings", "A"), Row("home", "ui.home_app", "A"),
         Row("battery", "ui.battery", "BD"), Row("version", "ui.version"), Row("bugReport", "ui.make_bug_report"),
+        Row("updateCheck", "ui.updates_check"), Row("updateAuto", "ui.updates_auto"), Row("updateChannel", "ui.updates_channel"),
     )
 
     val pageById: Map<String, Page> = pages.associateBy { it.id }
