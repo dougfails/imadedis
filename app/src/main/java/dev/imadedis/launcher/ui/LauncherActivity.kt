@@ -903,7 +903,8 @@ class LauncherActivity : Activity(), ShelfView.Listener, Screensaver.Listener, G
             "web" -> if (c.addrs.isEmpty()) tr("ui.no_network_connect_to_wi_fi") else tr("ui.phone_scan_to_sign_in_computer")
             "saver" -> tr("ui.game_videos_come_from_the_scraper")
             "shelf" -> tr("ui.hold_b_on_a_dusty_or")
-            else -> if (items.any { it.id == "bugReport" }) (bugReportSaved?.let { tr("ui.bug_report_saved", "path" to it) } ?: tr("ui.bug_report_note"))
+            else -> if (items.any { it.id == "bugReport" }) ((bugReportSaved?.let { tr("ui.bug_report_saved", "path" to it) } ?: tr("ui.bug_report_note")) + "\n" +
+                tr("ui.bug_report_where", "url" to dev.imadedis.launcher.BugReport.ISSUES_SHORT))
                 else if (items.any { it.values != null }) tr("ui.left_right_changes_a_setting") else null
         }
         val f = pageStack.lastOrNull()

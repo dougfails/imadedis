@@ -812,12 +812,14 @@
  "web.loading_remove_confirm": "删除你的加载画面图片吗？",
  "err.pick_a_loading_screen": "请选择一个加载画面。",
  "ui.make_bug_report": "生成问题报告",
- "ui.bug_report_note": "一个包含本设备信息、你的设置和 IMadeDis 日志的文本文件，可附加到 GitHub issue。不会发送任何内容；你可以先查看。",
+ "ui.bug_report_note": "一个包含本设备信息、你的设置和 IMadeDis 日志的文本文件。不会发送任何内容；你可以先查看。",
  "ui.bug_report_making": "正在生成问题报告...",
  "ui.bug_report_saved": "问题报告已保存到 {path}",
  "ui.bug_report_made": "问题报告已生成",
  "ui.bug_report_failed": "无法生成问题报告：{reason}",
  "web.bug_report_title": "问题报告",
  "web.bug_report_help": "下载包含本设备信息、设置和 IMadeDis 日志的文本文件，并附加到 GitHub 上的新 issue。主文件夹、网络地址和电子邮件地址会被去除；分享前请先查看。",
- "web.bug_report_download": "下载问题报告"
+ "web.bug_report_download": "下载问题报告",
+ "ui.bug_report_where": "请将其附加到 {url} 的新 issue",
+ "web.bug_report_issue": "在 GitHub 上新建 issue"
 }

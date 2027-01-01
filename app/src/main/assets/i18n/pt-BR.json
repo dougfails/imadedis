@@ -827,12 +827,14 @@
  "web.loading_remove_confirm": "Remover sua imagem da tela de carregamento?",
  "err.pick_a_loading_screen": "Escolha uma tela de carregamento.",
  "ui.make_bug_report": "Criar um relatório de erro",
- "ui.bug_report_note": "Um arquivo de texto sobre este aparelho, suas configurações e o registro do IMadeDis, para anexar a uma issue no GitHub. Nada é enviado; leia antes, se quiser.",
+ "ui.bug_report_note": "Um arquivo de texto sobre este aparelho, suas configurações e o registro do IMadeDis. Nada é enviado; leia antes, se quiser.",
  "ui.bug_report_making": "Criando o relatório de erro...",
  "ui.bug_report_saved": "Relatório de erro salvo em {path}",
  "ui.bug_report_made": "Relatório de erro criado",
  "ui.bug_report_failed": "Não foi possível criar o relatório de erro: {reason}",
  "web.bug_report_title": "Relatório de erro",
  "web.bug_report_help": "Baixe um arquivo de texto sobre este aparelho, suas configurações e o registro do IMadeDis, e anexe a uma nova issue no GitHub. Pastas pessoais, endereços de rede e de e-mail são removidos; leia antes de compartilhar.",
- "web.bug_report_download": "Baixar relatório de erro"
+ "web.bug_report_download": "Baixar relatório de erro",
+ "ui.bug_report_where": "Anexe a uma nova issue em {url}",
+ "web.bug_report_issue": "Nova issue no GitHub"
 }

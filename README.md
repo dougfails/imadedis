@@ -27,8 +27,12 @@ not an emulator itself.
 - **IMadeDis Web**: manage it from a browser on your phone or computer (cart labels, wallpapers,
   slots, console pictures, the loading screen, game details, scraping, the menu layout).
 - Shelf, grid or list layouts; video screensaver (Android, desktop); seven languages.
-- Sync between your devices: directly over the local network once paired, or through a folder a
-  sync app (Syncthing, a cloud drive) carries.
+- Sync between your devices (optional, off by default): your settings, favourites, edited game
+  details and per-game emulator choices, cart colours, Shelf Life (play time, wipes, opened carts),
+  and your own wallpapers, slots, console pictures, cart labels, box art and manuals. Not synced:
+  games, save files, scraped art, and settings that belong to one device (its games folder, the
+  menu layout). Directly over the local network once two devices are paired, or through a folder
+  that a sync app (Syncthing, a cloud drive) carries between them.
 
 ## Building
 You need JDK 21 and the Android SDK (`sdk.dir` in `local.properties`, or `ANDROID_HOME`).
@@ -53,6 +57,10 @@ screenscraper.softname=YourBuildName
 ```
 
 Each user's own ScreenScraper account is entered in the app and stays on their device.
+
+## Reporting a bug
+
+In IMadeDis open **Start Menu > About > Make a bug report** (or IMadeDis Web's **Advanced** tab > Download bug report), read the file, then attach it to a [new issue](https://github.com/dougfails/imadedis/issues/new?template=bug_report.yml). The file is plain text: version, device, settings and IMadeDis's recent log, with home folders, network addresses and e-mail addresses taken out. IMadeDis never sends anything by itself.
 
 ## Licence
 GPL-3.0-or-later (see `LICENSE`). Bundled third-party files keep their own licences: ES-DE's

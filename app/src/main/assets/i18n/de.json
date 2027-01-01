@@ -827,12 +827,14 @@
  "web.loading_remove_confirm": "Dein Bild für den Ladebildschirm entfernen?",
  "err.pick_a_loading_screen": "Wähle einen Ladebildschirm.",
  "ui.make_bug_report": "Fehlerbericht erstellen",
- "ui.bug_report_note": "Eine Textdatei über dieses Gerät, deine Einstellungen und das Protokoll von IMadeDis, zum Anhängen an ein GitHub-Issue. Es wird nichts gesendet; lies sie gern vorher.",
+ "ui.bug_report_note": "Eine Textdatei über dieses Gerät, deine Einstellungen und das Protokoll von IMadeDis. Es wird nichts gesendet; lies sie gern vorher.",
  "ui.bug_report_making": "Fehlerbericht wird erstellt...",
  "ui.bug_report_saved": "Fehlerbericht gespeichert in {path}",
  "ui.bug_report_made": "Fehlerbericht erstellt",
  "ui.bug_report_failed": "Fehlerbericht konnte nicht erstellt werden: {reason}",
  "web.bug_report_title": "Fehlerbericht",
  "web.bug_report_help": "Lade eine Textdatei über dieses Gerät, seine Einstellungen und das Protokoll von IMadeDis herunter und hänge sie an ein neues Issue auf GitHub an. Home-Ordner, Netzwerk- und E-Mail-Adressen werden entfernt; lies sie, bevor du sie teilst.",
- "web.bug_report_download": "Fehlerbericht herunterladen"
+ "web.bug_report_download": "Fehlerbericht herunterladen",
+ "ui.bug_report_where": "Häng sie an ein neues Issue auf {url} an",
+ "web.bug_report_issue": "Neues Issue auf GitHub"
 }

@@ -16,8 +16,10 @@ import dev.imadedis.json.JSONObject
  * settings.json in the first place (they live in app-private storage / the secrets folder).
  */
 object BugReport {
-    /** The GitHub page for new issues; empty until the public repository exists. */
-    const val ISSUES_URL = ""
+    /** The GitHub page for a new bug report (the form in .github/ISSUE_TEMPLATE/bug_report.yml). */
+    const val ISSUES_URL = "https://github.com/dougfails/imadedis/issues/new?template=bug_report.yml"
+    /** The same, short enough for a menu. */
+    const val ISSUES_SHORT = "github.com/dougfails/imadedis/issues"
 
     /** Most of the log that goes in (the end of it). */
     const val LOG_CHARS = 200_000

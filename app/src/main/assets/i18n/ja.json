@@ -812,12 +812,14 @@
  "web.loading_remove_confirm": "読み込み画面の画像を削除しますか？",
  "err.pick_a_loading_screen": "読み込み画面を選んでください。",
  "ui.make_bug_report": "不具合レポートを作成",
- "ui.bug_report_note": "この端末、設定、IMadeDisのログをまとめたテキストファイルです。GitHubのissueに添付してください。送信は一切しません。先に中身を確認できます。",
+ "ui.bug_report_note": "この端末、設定、IMadeDisのログをまとめたテキストファイルです。送信は一切しません。先に中身を確認できます。",
  "ui.bug_report_making": "不具合レポートを作成中...",
  "ui.bug_report_saved": "不具合レポートを保存しました: {path}",
  "ui.bug_report_made": "不具合レポートを作成しました",
  "ui.bug_report_failed": "不具合レポートを作成できませんでした: {reason}",
  "web.bug_report_title": "不具合レポート",
  "web.bug_report_help": "この端末、設定、IMadeDisのログをまとめたテキストファイルをダウンロードし、GitHubの新しいissueに添付してください。ホームフォルダ、ネットワークアドレス、メールアドレスは取り除かれます。共有する前に中身を確認してください。",
- "web.bug_report_download": "不具合レポートをダウンロード"
+ "web.bug_report_download": "不具合レポートをダウンロード",
+ "ui.bug_report_where": "{url} の新しいissueに添付してください",
+ "web.bug_report_issue": "GitHubで新しいissueを作成"
 }

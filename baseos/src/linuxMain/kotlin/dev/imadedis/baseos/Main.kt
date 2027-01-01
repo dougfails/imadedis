@@ -1453,7 +1453,8 @@ internal class App(val t0: Double) : WebApp {
             "battery" -> device.battery()?.let { (pc, ch) -> MenuItem(tr("ui.battery"), if (ch) tr("ui.battery_charging", "n" to pc) else "$pc%", enabled = false) }
                 ?: if (Platform.name == "BaseOS") MenuItem(tr("ui.battery"), "-", enabled = false) else null
             "version" -> MenuItem("IMadeDis $VERSION", Platform.name, enabled = false)
-            "bugReport" -> MenuItem(tr("ui.make_bug_report"), bugReportSaved?.let { tr("ui.bug_report_saved", "path" to it) } ?: tr("ui.bug_report_note"), id = "bugReport", noteBelow = true)
+            "bugReport" -> MenuItem(tr("ui.make_bug_report"), (bugReportSaved?.let { tr("ui.bug_report_saved", "path" to it) } ?: tr("ui.bug_report_note")) + " " +
+                tr("ui.bug_report_where", "url" to BugReport.ISSUES_SHORT), id = "bugReport", noteBelow = true)
             else -> null
         }
     }

@@ -827,12 +827,14 @@
  "web.loading_remove_confirm": "¿Quitar tu imagen de la pantalla de carga?",
  "err.pick_a_loading_screen": "Elige una pantalla de carga.",
  "ui.make_bug_report": "Crear un informe de errores",
- "ui.bug_report_note": "Un archivo de texto sobre este dispositivo, tus ajustes y el registro de IMadeDis, para adjuntarlo a una incidencia de GitHub. No se envía nada; puedes leerlo antes.",
+ "ui.bug_report_note": "Un archivo de texto sobre este dispositivo, tus ajustes y el registro de IMadeDis. No se envía nada; puedes leerlo antes.",
  "ui.bug_report_making": "Creando el informe de errores...",
  "ui.bug_report_saved": "Informe de errores guardado en {path}",
  "ui.bug_report_made": "Informe de errores creado",
  "ui.bug_report_failed": "No se pudo crear el informe de errores: {reason}",
  "web.bug_report_title": "Informe de errores",
  "web.bug_report_help": "Descarga un archivo de texto sobre este dispositivo, sus ajustes y el registro de IMadeDis, y adjúntalo a una nueva incidencia en GitHub. Se quitan las carpetas personales, las direcciones de red y las de correo; léelo antes de compartirlo.",
- "web.bug_report_download": "Descargar informe de errores"
+ "web.bug_report_download": "Descargar informe de errores",
+ "ui.bug_report_where": "Adjúntalo a una nueva incidencia en {url}",
+ "web.bug_report_issue": "Nueva incidencia en GitHub"
 }

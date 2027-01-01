@@ -827,12 +827,14 @@
  "web.loading_remove_confirm": "Remove your loading screen picture?",
  "err.pick_a_loading_screen": "Pick a loading screen.",
  "ui.make_bug_report": "Make a bug report",
- "ui.bug_report_note": "A text file about this device, your settings and IMadeDis's log, to attach to a GitHub issue. Nothing is sent; read it first if you like.",
+ "ui.bug_report_note": "A text file about this device, your settings and IMadeDis's log. Nothing is sent; read it first if you like.",
  "ui.bug_report_making": "Making the bug report...",
  "ui.bug_report_saved": "Bug report saved in {path}",
  "ui.bug_report_made": "Bug report made",
  "ui.bug_report_failed": "Couldn't make the bug report: {reason}",
  "web.bug_report_title": "Bug report",
  "web.bug_report_help": "Download a text file about this device, its settings and IMadeDis's log, and attach it to a new issue on GitHub. Home folders, network addresses and e-mail addresses are taken out; read it before you share it.",
- "web.bug_report_download": "Download bug report"
+ "web.bug_report_download": "Download bug report",
+ "ui.bug_report_where": "Attach it to a new issue at {url}",
+ "web.bug_report_issue": "New issue on GitHub"
 }
